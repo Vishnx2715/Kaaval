@@ -31,16 +31,21 @@ def _live() -> bool:
     return bool(config.SARVAM_API_KEY) and config.VOICE_DEMO is False
 
 
-def stt(audio: bytes, mime: str = "audio/webm", hint: str | None = None) -> dict:
+def _lang_code(lang: str) -> str:
+    return "en-IN" if lang == "en" else "ta-IN"
+
+
+def stt(audio: bytes, mime: str = "audio/webm", hint: str | None = None, lang: str = "ta") -> dict:
     if not _live() or not audio:
-        return {"text": hint or "ஆம்", "provider": "demo"}
+        default_hint = "Yes" if lang == "en" else "ஆம்"
+        return {"text": hint or default_hint, "provider": "demo"}
     ext = "webm" if "webm" in mime else ("ogg" if "ogg" in mime else ("mp4" if "mp4" in mime else "wav"))
     try:
         r = httpx.post(
             f"{SARVAM_BASE}/speech-to-text",
             headers=_headers(),
             files={"file": (f"speech.{ext}", audio, mime.split(";")[0])},
-            data={"model": config.SARVAM_STT_MODEL, "language_code": "ta-IN", "mode": "transcribe"},
+            data={"model": config.SARVAM_STT_MODEL, "language_code": _lang_code(lang), "mode": "transcribe"},
             timeout=TIMEOUT,
         )
         r.raise_for_status()
@@ -50,22 +55,23 @@ def stt(audio: bytes, mime: str = "audio/webm", hint: str | None = None) -> dict
         return {"text": "", "provider": "error", "error": str(exc)}
 
 
-def for_speech(text: str) -> str:
-    """'₹4,250' reads badly aloud -> '4250 ரூபாய்'."""
-    return re.sub(r"₹\s?([\d,]+(?:\.\d+)?)", lambda m: m.group(1).replace(",", "") + " ரூபாய்", text)
+def for_speech(text: str, lang: str = "ta") -> str:
+    """'₹4,250' reads badly aloud -> '4250 ரூபாய்' or '4250 rupees'."""
+    unit = "rupees" if lang == "en" else "ரூபாய்"
+    return re.sub(r"₹\s?([\d,]+(?:\.\d+)?)", lambda m: f"{m.group(1).replace(',', '')} {unit}", text)
 
 
-def tts(text: str) -> dict:
+def tts(text: str, lang: str = "ta") -> dict:
     fallback = {"audio_url": None, "text": text, "provider": "browser"}
     if not _live():
         return fallback
-    key = hashlib.sha1(f"{config.SARVAM_TTS_MODEL}|{config.SARVAM_SPEAKER}|{text}".encode()).hexdigest()[:16]
+    key = hashlib.sha1(f"{lang}|{config.SARVAM_TTS_MODEL}|{config.SARVAM_SPEAKER}|{text}".encode()).hexdigest()[:16]
     path = AUDIO_DIR / f"{key}.wav"
     if path.exists():  # cache: same sentence, same audio, no extra API cost
         return {"audio_url": f"/audio/{key}.wav", "text": text, "provider": "sarvam"}
     payload = {
-        "text": for_speech(text),
-        "language_code": "ta-IN",
+        "text": for_speech(text, lang),
+        "language_code": _lang_code(lang),
         "model": config.SARVAM_TTS_MODEL,
         "pace": 0.9,
         "enable_preprocessing": True,  # Sarvam normalises numbers and dates

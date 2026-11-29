@@ -26,12 +26,13 @@ app.mount("/audio", StaticFiles(directory=config.DATA_DIR / "audio"), name="audi
 
 class Speak(BaseModel):
     text: str
+    lang: str = "ta"
 
 
 @app.post("/api/tts")
 def text_to_speech(body: Speak):
-    """Any Tamil sentence -> audio URL (Sarvam) or browser fallback."""
-    return voice.tts(body.text[:2000])
+    """Any Tamil or English sentence -> audio URL (Sarvam) or browser fallback."""
+    return voice.tts(body.text[:2000], body.lang)
 
 
 @app.get("/")
@@ -85,6 +86,8 @@ async def create_notice(photo: UploadFile | None = File(None), sample_id: str | 
         ext = extract.extract(image, photo.content_type or "image/jpeg")
     except extract.KeyNotSet as e:
         raise HTTPException(503, f"key not set: {e}")
+    except Exception as e:
+        raise HTTPException(502, f"Could not read notice: {e}")
     nid = db.add_notice("photo", ext)
     return _notice_payload(nid, "photo", ext)
 
@@ -92,6 +95,7 @@ async def create_notice(photo: UploadFile | None = File(None), sample_id: str | 
 class Confirm(BaseModel):
     amount: float | None = None
     due_date: str | None = None
+    lang: str = "ta"
 
 
 @app.post("/api/notices/{nid}/confirm")
@@ -103,8 +107,8 @@ def confirm(nid: str, body: Confirm):
     final = {"amount": body.amount, "due_date": body.due_date}
     db.confirm_notice(nid, final)
     ext = notice["extraction"]
-    result = {"explanation": explain.explain(final, ext.get("notice_type")), "risk": risk.assess(ext)}
-    result["voice"] = voice.tts(result["explanation"]["summary_ta"])
+    result = {"explanation": explain.explain(final, ext.get("notice_type"), body.lang), "risk": risk.assess(ext)}
+    result["voice"] = voice.tts(result["explanation"]["summary"], body.lang)
     return result
 
 
@@ -117,27 +121,36 @@ def remind(nid: str):
     return {"reminders": db.list_reminders(nid), "telephony": config.key_status()["telephony"]}
 
 
+class FireBody(BaseModel):
+    lang: str = "ta"
+
+
 @app.post("/api/reminders/{rid}/fire")
-def fire_now(rid: str):
+def fire_now(rid: str, body: FireBody | None = None):
     """Demo helper: deliver a reminder now instead of waiting for day -3."""
     rem = next((r for r in db.list_reminders() if r["id"] == rid), None)
     if not rem:
         raise HTTPException(404, "reminder not found")
-    out = guard.fire(rem)
-    out["voice"] = voice.tts(out["script"])
+    lang = body.lang if body else "ta"
+    out = guard.fire(rem, lang)
+    out["voice"] = voice.tts(out["script"], lang)
     return out
 
 
 class Answer(BaseModel):
     text: str
+    lang: str = "ta"
 
 
 @app.post("/api/reminders/{rid}/answer")
 def answer(rid: str, body: Answer):
     yn = voice.yes_no(body.text)
     db.set_reminder_status(rid, "answered", body.text)
-    reply = "நன்றி. ரசீதை பத்திரமாக வைத்துக்கொள்ளுங்கள்." if yn == "yes" else "சரி. நாளை மீண்டும் நினைவூட்டுகிறேன்."
-    return {"understood": yn, "reply_ta": reply, "voice": voice.tts(reply)}
+    if body.lang == "en":
+        reply = "Thank you. Please keep your receipt safe." if yn == "yes" else "Okay. I will remind you again tomorrow."
+    else:
+        reply = "நன்றி. ரசீதை பத்திரமாக வைத்துக்கொள்ளுங்கள்." if yn == "yes" else "சரி. நாளை மீண்டும் நினைவூட்டுகிறேன்."
+    return {"understood": yn, "reply": reply, "reply_ta": reply, "voice": voice.tts(reply, body.lang)}
 
 
 def spoken_amount(text: str) -> float | None:
@@ -148,9 +161,9 @@ def spoken_amount(text: str) -> float | None:
 
 
 @app.post("/api/stt")
-async def speech_to_text(audio: UploadFile = File(...), hint: str | None = Form(None)):
+async def speech_to_text(audio: UploadFile = File(...), hint: str | None = Form(None), lang: str = Form("ta")):
     data = await audio.read()
-    out = voice.stt(data, audio.content_type or "audio/webm", hint)
+    out = voice.stt(data, audio.content_type or "audio/webm", hint, lang)
     out["yes_no"] = voice.yes_no(out["text"])
     out["amount"] = spoken_amount(out["text"])
     return out

@@ -3,6 +3,21 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv() -> None:
+    env_file = BASE_DIR / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#") or "=" not in s:
+            continue
+        k, _, v = s.partition("=")
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
 DATA_DIR = Path(os.getenv("KAAVAL_DATA_DIR", BASE_DIR / "data"))
 FIXTURES_DIR = BASE_DIR / "fixtures"
 WEB_DIR = BASE_DIR / "web"

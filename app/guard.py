@@ -8,7 +8,7 @@ import asyncio
 from datetime import date, datetime, time, timedelta, timezone
 
 from . import config, db
-from .explain import ta_date
+from .explain import en_date, ta_date
 
 IST = timezone(timedelta(hours=5, minutes=30))
 OFFSETS = [(3, "day_minus_3"), (1, "day_minus_1")]
@@ -26,20 +26,26 @@ def schedule(notice_id: str, due: str) -> list[str]:
     return ids
 
 
-def reminder_script(notice: dict) -> str:
+def reminder_script(notice: dict, lang: str = "ta") -> str:
     final = notice.get("final") or {}
     amount = final.get("amount")
     due = final.get("due_date")
+    if lang == "en":
+        if isinstance(amount, (int, float)):
+            return (f"Hello. This is Kaaval. Your payment of ₹{amount:,.0f} is due on "
+                    f"{en_date(due)}. Have you paid it?")
+        return f"Hello. This is Kaaval. Your notice deadline is {en_date(due)}. Are you ready?"
     if isinstance(amount, (int, float)):
         return (f"வணக்கம். காவல் பேசுகிறேன். ₹{amount:,.0f} கட்ட வேண்டிய கடைசி தேதி "
                 f"{ta_date(due)}. பணம் கட்டிவிட்டீர்களா?")
     return f"வணக்கம். காவல் பேசுகிறேன். உங்கள் கடிதத்தின் கடைசி தேதி {ta_date(due)}. தயாராகிவிட்டீர்களா?"
 
 
-def fire(reminder: dict) -> dict:
+def fire(reminder: dict, lang: str = "ta") -> dict:
     """Deliver one reminder. Returns what the UI should play."""
     notice = db.get_notice(reminder["notice_id"])
-    script = reminder_script(notice) if notice else "காவல் நினைவூட்டல்."
+    default_msg = "Kaaval reminder." if lang == "en" else "காவல் நினைவூட்டல்."
+    script = reminder_script(notice, lang) if notice else default_msg
     channel = "call" if (config.TELEPHONY_SID and config.TELEPHONY_TOKEN) else "simulated"
     # TODO: real call via Twilio or Exotel when keys are set.
     db.set_reminder_status(reminder["id"], "delivered")

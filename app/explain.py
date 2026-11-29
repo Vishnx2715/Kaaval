@@ -19,24 +19,47 @@ def ta_date(iso: str | None) -> str:
     return f"{d.day} {TA_MONTHS[d.month - 1]} {d.year}"
 
 
+def en_date(iso: str | None) -> str:
+    if not iso:
+        return "not mentioned"
+    d = date.fromisoformat(iso)
+    return d.strftime("%d %B %Y").lstrip("0")
+
+
 def notice_types() -> dict:
     return json.loads((config.APP_DATA / "notice_types.json").read_text(encoding="utf-8"))
 
 
-def explain(final: dict, notice_type: str | None) -> dict:
+def explain(final: dict, notice_type: str | None, lang: str = "ta") -> dict:
     info = notice_types().get(notice_type or "", notice_types()["other"])
     amount = final.get("amount")
-    amt_txt = f"₹{amount:,.0f}" if isinstance(amount, (int, float)) else "குறிப்பிடப்படவில்லை"
-    due_txt = ta_date(final.get("due_date"))
-    lines = [f"இது ஒரு {info['name_ta']}."]
+    amt_ta = f"₹{amount:,.0f}" if isinstance(amount, (int, float)) else "குறிப்பிடப்படவில்லை"
+    due_ta = ta_date(final.get("due_date"))
+    lines_ta = [f"இது ஒரு {info['name_ta']}."]
     if isinstance(amount, (int, float)):
-        lines.append(f"கட்ட வேண்டிய தொகை {amt_txt}.")
-    lines.append(f"கடைசி தேதி {due_txt}.")
-    lines.append(info["if_ignored_ta"])
+        lines_ta.append(f"கட்ட வேண்டிய தொகை {amt_ta}.")
+    lines_ta.append(f"கடைசி தேதி {due_ta}.")
+    lines_ta.append(info["if_ignored_ta"])
+    summary_ta = " ".join(lines_ta)
+
+    amt_en = f"₹{amount:,.0f}" if isinstance(amount, (int, float)) else "not specified"
+    due_en = en_date(final.get("due_date"))
+    name_en = info.get("name_en", info["name_ta"])
+    lines_en = [f"This is a {name_en}."]
+    if isinstance(amount, (int, float)):
+        lines_en.append(f"Amount to pay is {amt_en}.")
+    lines_en.append(f"Due date is {due_en}.")
+    lines_en.append(info.get("if_ignored_en", ""))
+    summary_en = " ".join(lines_en).strip()
+    steps_en = info.get("next_steps_en", info["next_steps_ta"])
+
     return {
+        "title": name_en if lang == "en" else info["name_ta"],
+        "summary": summary_en if lang == "en" else summary_ta,
+        "next_steps": steps_en if lang == "en" else info["next_steps_ta"],
         "title_ta": info["name_ta"],
-        "summary_ta": " ".join(lines),
+        "summary_ta": summary_ta,
         "next_steps_ta": info["next_steps_ta"],
-        "amount_text": amt_txt,
-        "due_text": due_txt,
+        "amount_text": amt_en if lang == "en" else amt_ta,
+        "due_text": due_en if lang == "en" else due_ta,
     }
