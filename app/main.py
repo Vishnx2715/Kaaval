@@ -20,6 +20,18 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Kaaval", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=config.WEB_DIR), name="static")
+(config.DATA_DIR / "audio").mkdir(parents=True, exist_ok=True)
+app.mount("/audio", StaticFiles(directory=config.DATA_DIR / "audio"), name="audio")
+
+
+class Speak(BaseModel):
+    text: str
+
+
+@app.post("/api/tts")
+def text_to_speech(body: Speak):
+    """Any Tamil sentence -> audio URL (Sarvam) or browser fallback."""
+    return voice.tts(body.text[:2000])
 
 
 @app.get("/")
@@ -128,12 +140,17 @@ def answer(rid: str, body: Answer):
     return {"understood": yn, "reply_ta": reply, "voice": voice.tts(reply)}
 
 
+def spoken_amount(text: str) -> float | None:
+    """'2780', '2,780 ரூபாய்' -> 2780. Digits only; Tamil number words are a TODO."""
+    import re
+    m = re.search(r"\d[\d,]*(?:\.\d+)?", text or "")
+    return float(m.group().replace(",", "")) if m else None
+
+
 @app.post("/api/stt")
 async def speech_to_text(audio: UploadFile = File(...), hint: str | None = Form(None)):
     data = await audio.read()
-    try:
-        out = voice.stt(data, audio.content_type or "audio/webm", hint)
-    except NotImplementedError as e:
-        raise HTTPException(501, str(e))
+    out = voice.stt(data, audio.content_type or "audio/webm", hint)
     out["yes_no"] = voice.yes_no(out["text"])
+    out["amount"] = spoken_amount(out["text"])
     return out

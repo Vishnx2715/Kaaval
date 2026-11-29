@@ -20,12 +20,19 @@ EXTRACT_PROVIDER = _env("EXTRACT_PROVIDER", "gemini").lower()  # gemini | sarvam
 TELEPHONY_SID = _env("TELEPHONY_SID")
 TELEPHONY_TOKEN = _env("TELEPHONY_TOKEN")
 
+# Sarvam voice. Check docs.sarvam.ai for current models and speaker names.
+SARVAM_STT_MODEL = _env("SARVAM_STT_MODEL", "saaras:v4")
+SARVAM_TTS_MODEL = _env("SARVAM_TTS_MODEL", "bulbul:v3")
+SARVAM_SPEAKER = _env("SARVAM_SPEAKER", "")  # empty = model default
+
 # Minimum confidence before we trust a value without asking twice
 CONFIDENCE_THRESHOLD = float(_env("CONFIDENCE_THRESHOLD", "0.75"))
 
 # DEMO_MODE=1 forces fixtures. With DEMO_MODE unset, demo is on when keys are missing.
 _demo_flag = _env("DEMO_MODE", "")
 DEMO_MODE = _demo_flag == "1" or (_demo_flag == "" and not (GEMINI_API_KEY and LLM_MODEL))
+# Voice is live whenever a Sarvam key exists, unless DEMO_MODE=1 forces everything offline.
+VOICE_DEMO = _demo_flag == "1"
 
 
 def key_status() -> dict:
@@ -34,6 +41,6 @@ def key_status() -> dict:
         "demo_mode": DEMO_MODE,
         "extract": bool(GEMINI_API_KEY and LLM_MODEL) if EXTRACT_PROVIDER == "gemini" else bool(SARVAM_API_KEY),
         "extract_provider": EXTRACT_PROVIDER,
-        "voice": bool(SARVAM_API_KEY),
+        "voice": bool(SARVAM_API_KEY) and not VOICE_DEMO,
         "telephony": bool(TELEPHONY_SID and TELEPHONY_TOKEN),
     }

@@ -27,21 +27,40 @@ function fmtDate(iso) {
 }
 function banner(msg) { const b = $("banner"); b.textContent = msg || ""; b.hidden = !msg; }
 
-const DEMO_MSG = "Demo mode: keys not set. Use a sample notice. Photo reading needs GEMINI_API_KEY + LLM_MODEL; voice uses the browser until SARVAM_API_KEY is set.";
+let DEMO_MSG = "";
+function demoMessage(s) {
+  const missing = [];
+  if (!s.extract) missing.push("photo reading needs GEMINI_API_KEY + LLM_MODEL (use a sample notice)");
+  if (!s.voice) missing.push("Tamil voice uses the browser until SARVAM_API_KEY is set");
+  return missing.length ? "Key not set: " + missing.join("; ") + "." : "";
+}
 function show(name) {
-  banner(state.status?.demo_mode ? DEMO_MSG : "");
+  banner(DEMO_MSG);
   document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== `screen-${name}`));
   document.querySelectorAll(".nav").forEach((n) => n.classList.toggle("active",
     n.dataset.go === name || (n.dataset.go === "home" && ["readback", "explain"].includes(name))));
   window.scrollTo(0, 0);
 }
 
-// Speak: server audio when a voice key is set, else the browser's own Tamil voice (demo).
+// Speak: server audio (Sarvam) when available, else the browser's own Tamil voice.
+let currentAudio = null;
+async function speakText(text) {
+  try { speak(await postJSON("/api/tts", { text })); }
+  catch { speak({ text, audio_url: null }); }
+}
 function speak(voice) {
   if (!voice) return;
   state.lastSpeech = voice;
   const dot = document.querySelector(".speaking");
-  if (voice.audio_url) { new Audio(voice.audio_url).play(); return; }
+  if (currentAudio) currentAudio.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (voice.audio_url) {
+    currentAudio = new Audio(voice.audio_url);
+    currentAudio.onplay = () => dot && dot.classList.add("on");
+    currentAudio.onended = () => dot && dot.classList.remove("on");
+    currentAudio.play().catch(() => banner("ஒலியை இயக்க திரையில் ஒருமுறை தட்டுங்கள்."));
+    return;
+  }
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(voice.text);
@@ -81,8 +100,9 @@ async function listen(button, labelEl, hint) {
 async function loadStatus() {
   state.status = await api("/api/status");
   const s = state.status;
-  if (s.demo_mode) banner(DEMO_MSG);
+  DEMO_MSG = demoMessage(s); banner(DEMO_MSG);
   if (!s.extract) $("photoHint").textContent = "key not set: மாதிரி கடிதம் பயன்படுத்துங்கள்";
+  $("micLabel").textContent = s.voice ? "பேசிச் சொல்லுங்கள் (ஆம் / இல்லை / தொகை)" : "பேசிச் சொல்லுங்கள் (demo)";
 }
 
 async function loadSamples() {
@@ -159,7 +179,7 @@ function readback(n) {
   const parts = [];
   if (ext.amount.value != null) parts.push(`தொகை ${Number(ext.amount.value).toLocaleString("en-IN")} ரூபாய்`);
   if (ext.due_date.value) parts.push(`கடைசி தேதி ${fmtDate(ext.due_date.value)}`);
-  speak({ text: `நான் படித்தது: ${parts.join(", ")}. இது சரியா?`, audio_url: null });
+  speakText(`நான் படித்தது: ${parts.join(", ")}. இது சரியா?`);
 }
 
 async function confirmValues(amount, due) {
@@ -173,7 +193,7 @@ $("yesBtn").onclick = () => {
   const e = state.notice.extraction;
   if (!$("rbAmountWarn").hidden || !$("rbDateWarn").hidden) {
     $("fixForm").hidden = false; $("fixAmount").focus();
-    speak({ text: "இந்த மதிப்பு உறுதியாகத் தெரியவில்லை. கடிதத்தைப் பார்த்து சரியான தொகையைச் சொல்லுங்கள்.", audio_url: null });
+    speakText("இந்த மதிப்பு உறுதியாகத் தெரியவில்லை. கடிதத்தைப் பார்த்து சரியான தொகையைச் சொல்லுங்கள்.");
     return;
   }
   confirmValues(e.amount.value, e.due_date.value);
@@ -187,9 +207,16 @@ $("fixForm").onsubmit = (ev) => {
 $("micBtn").onclick = async () => {
   const r = await listen($("micBtn"), $("micLabel"));
   if (!r) return;
+  // While the correction form is open, a spoken number fills the amount.
+  if (!$("fixForm").hidden && r.amount != null) {
+    $("fixAmount").value = r.amount;
+    speakText(`${Number(r.amount).toLocaleString("en-IN")} ரூபாய். சரியா? சேமி அழுத்துங்கள்.`);
+    return;
+  }
   if (r.yes_no === "yes") $("yesBtn").click();
   else if (r.yes_no === "no") $("noBtn").click();
-  else banner(`புரியவில்லை: “${r.text}”. மீண்டும் சொல்லுங்கள்.`);
+  else if (r.amount != null) { $("fixForm").hidden = false; $("fixAmount").value = r.amount; }
+  else banner(r.text ? `புரியவில்லை: “${r.text}”. மீண்டும் சொல்லுங்கள்.` : "குரல் கேட்கவில்லை. மீண்டும் பேசுங்கள்.");
 };
 
 // ---------- 3. explain ----------
@@ -248,11 +275,17 @@ async function fireReminder(id) {
   $("callReply").hidden = true;
   speak(out.voice);
 }
-document.querySelectorAll("[data-answer]").forEach((b) => (b.onclick = async () => {
-  const out = await postJSON(`/api/reminders/${$("callCard").dataset.rid}/answer`, { text: b.dataset.answer });
-  $("callReply").textContent = out.reply_ta; $("callReply").hidden = false;
+async function answerCall(text) {
+  const out = await postJSON(`/api/reminders/${$("callCard").dataset.rid}/answer`, { text });
+  $("callReply").textContent = `“${text}” → ${out.reply_ta}`; $("callReply").hidden = false;
   speak(out.voice);
-}));
+}
+document.querySelectorAll("[data-answer]").forEach((b) => (b.onclick = () => answerCall(b.dataset.answer)));
+$("callMic").onclick = async () => {
+  const r = await listen($("callMic"), $("callMicLabel"));
+  if (r && r.text) answerCall(r.text);
+  else if (r) banner("குரல் கேட்கவில்லை. மீண்டும் பேசுங்கள்.");
+};
 
 // ---------- nav ----------
 document.querySelectorAll(".nav").forEach((n) => (n.onclick = async () => {
