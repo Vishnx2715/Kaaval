@@ -1,0 +1,22 @@
+services:
+  kaaval:
+    build: .
+    ports:
+      - "8000:8000"
+    # Values come from an optional .env file next to this one.
+    # No .env -> every value is empty -> the app starts in demo mode.
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-}
+      EXTRACT_PROVIDER: ${EXTRACT_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      TELEPHONY_SID: ${TELEPHONY_SID:-}
+      TELEPHONY_TOKEN: ${TELEPHONY_TOKEN:-}
+      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.75}
+    volumes:
+      - kaaval-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  kaaval-data:

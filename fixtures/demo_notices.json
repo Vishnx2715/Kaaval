@@ -1,0 +1,62 @@
+[
+  {
+    "id": "tneb_sample",
+    "label_ta": "மின் கட்டண அறிவிப்பு (மாதிரி)",
+    "lines": [
+      {"text": "மின் இணைப்பு துண்டிப்பு அறிவிப்பு", "style": "title"},
+      {"text": "மின் இணைப்பு எண்: 000-000-000 (மாதிரி)"},
+      {"text": "தங்கள் மின் கட்டணம் நிலுவையில் உள்ளது."},
+      {"text": "நிலுவைத் தொகை: ₹4,250.00", "field": "amount"},
+      {"text": "கடைசி தேதி: 12.12.2026", "field": "due_date"},
+      {"text": "தவறினால் மின் இணைப்பு துண்டிக்கப்படும்."},
+      {"text": "— உதவிப் பொறியாளர் (மாதிரி கடிதம்)"}
+    ],
+    "extraction": {
+      "notice_type": "tneb_disconnection",
+      "authority": "TNEB",
+      "amount": {"value": 4250, "raw": "₹4,250.00", "confidence": 0.95, "bbox": null},
+      "due_date": {"value": "2026-12-12", "raw": "12.12.2026", "confidence": 0.93, "bbox": null},
+      "consequence": "Power connection will be disconnected",
+      "risk": "medium"
+    }
+  },
+  {
+    "id": "tax_sample_misread",
+    "label_ta": "சொத்து வரி (மாதிரி · தவறான வாசிப்பு)",
+    "lines": [
+      {"text": "சொத்து வரி கேட்பு அறிவிப்பு", "style": "title"},
+      {"text": "மதிப்பீட்டு எண்: 00/000/00000 (மாதிரி)"},
+      {"text": "2026-27 முதல் அரையாண்டு வரி"},
+      {"text": "செலுத்த வேண்டிய தொகை: ₹2,780", "field": "amount"},
+      {"text": "செலுத்த கடைசி நாள்: 20.12.2026", "field": "due_date"},
+      {"text": "தாமதமானால் 1% அபராதம் விதிக்கப்படும்."}
+    ],
+    "extraction": {
+      "notice_type": "property_tax_demand",
+      "authority": "Greater Chennai Corporation",
+      "amount": {"value": 2180, "raw": "₹2,?80", "confidence": 0.52, "bbox": null},
+      "due_date": {"value": "2026-12-20", "raw": "20.12.2026", "confidence": 0.9, "bbox": null},
+      "consequence": "1% penalty if late",
+      "risk": "low"
+    }
+  },
+  {
+    "id": "court_sample",
+    "label_ta": "நீதிமன்ற அழைப்பாணை (மாதிரி)",
+    "lines": [
+      {"text": "நீதிமன்ற அழைப்பாணை", "style": "title"},
+      {"text": "வழக்கு எண்: 000/2026 (மாதிரி)"},
+      {"text": "தாங்கள் கீழ்க்கண்ட தேதியில் ஆஜராக வேண்டும்."},
+      {"text": "ஆஜராக வேண்டிய நாள்: 18.12.2026", "field": "due_date"},
+      {"text": "தவறினால் தங்கள் இல்லாமலேயே விசாரணை நடைபெறும்."}
+    ],
+    "extraction": {
+      "notice_type": "court_summons",
+      "authority": "Court",
+      "amount": {"value": null, "raw": null, "confidence": 0.0, "bbox": null},
+      "due_date": {"value": "2026-12-18", "raw": "18.12.2026", "confidence": 0.9, "bbox": null},
+      "consequence": "Case may proceed without you",
+      "risk": "high"
+    }
+  }
+]

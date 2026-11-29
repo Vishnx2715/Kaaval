@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>காவல் · Kaaval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand">
+      <div class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F3D3E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+      <div><div class="brand-ta">காவல்</div><div class="brand-en">Kaaval</div></div>
+    </div>
+    <div class="nav-items">
+      <button class="nav" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M12 12v6M9 15h6"/></svg>புதிய கடிதம்</button>
+      <button class="nav" data-go="reminders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>நினைவூட்டல்கள்</button>
+      <button class="nav" data-go="family" disabled title="விரைவில்"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/></svg>குடும்பம் <small>விரைவில்</small></button>
+      <button class="nav" data-go="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l4 4M14.4 14.4l4 4M18.4 5.6l-4 4M9.6 14.4l-4 4"/></svg>மனித உதவி</button>
+    </div>
+    <div class="side-card" id="nextReminder"><span>அடுத்த நினைவூட்டல்</span><strong>இல்லை</strong></div>
+  </nav>
+
+  <main class="main">
+    <div class="banner" id="banner" hidden></div>
+
+    <!-- 1. Upload -->
+    <section class="screen" id="screen-home">
+      <p class="step">படி 1 / 4 · கடிதம்</p>
+      <h1>கடிதத்தின் படம் அனுப்புங்கள்</h1>
+      <p class="lead">காவல் உங்கள் கடிதத்தைப் படித்து, தமிழில் சொல்லும்.</p>
+      <div class="cols">
+        <label class="drop card">
+          <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <strong>படம் எடுக்கவும் / தேர்வு செய்யவும்</strong>
+          <span id="photoHint">வெளிச்சத்தில் எடுங்கள்</span>
+        </label>
+        <div class="card">
+          <h2>மாதிரி கடிதங்கள்</h2>
+          <p class="muted">Demo samples · no keys needed</p>
+          <div id="samples" class="sample-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Read-back -->
+    <section class="screen" id="screen-readback" hidden>
+      <div class="row-between">
+        <div><p class="step">படி 2 / 4 · சரிபார்ப்பு</p><h1>நான் படித்தது சரியா?</h1></div>
+        <span class="pill" id="typePill"></span>
+      </div>
+      <div class="cols">
+        <section class="card paper" id="paper" aria-label="Notice"></section>
+        <section class="stack">
+          <div class="card stack">
+            <div class="speaking"><span class="dot"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span><span>காவல் பேசுகிறது…</span></div>
+            <div><span class="label">தொகை</span><div class="big" id="rbAmount"></div><div class="warn" id="rbAmountWarn" hidden>சரியாகப் படிக்க முடியவில்லை. கடிதத்தைப் பார்த்து உறுதி செய்யுங்கள்.</div></div>
+            <div><span class="label">கடைசி தேதி</span><div class="big2" id="rbDate"></div><div class="warn" id="rbDateWarn" hidden>தேதி உறுதியாகத் தெரியவில்லை.</div></div>
+            <p class="note" id="rbConsequence"></p>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="yesBtn">ஆம், சரி</button>
+            <button class="btn outline" id="noBtn">இல்லை</button>
+          </div>
+          <button class="btn saffron" id="micBtn"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel">பேசிச் சொல்லுங்கள் (ஆம் / இல்லை)</span></button>
+          <form class="card stack" id="fixForm" hidden>
+            <h2>சரியான விவரம்</h2>
+            <label>தொகை (₹)<input type="number" id="fixAmount" inputmode="decimal" step="0.01"></label>
+            <label>கடைசி தேதி<input type="date" id="fixDate"></label>
+            <button class="btn primary" type="submit">சேமி</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <!-- 3. Explain -->
+    <section class="screen" id="screen-explain" hidden>
+      <p class="step">படி 3 / 4 · விளக்கம்</p>
+      <h1 id="exTitle"></h1>
+      <div class="cols">
+        <div class="card stack">
+          <p class="summary" id="exSummary"></p>
+          <button class="btn outline" id="replayBtn">மீண்டும் கேளுங்கள்</button>
+          <h2>அடுத்து என்ன செய்யலாம்</h2>
+          <ol id="exSteps" class="steps"></ol>
+          <p class="muted">இது சட்ட ஆலோசனை அல்ல. முடிவு உங்களுடையது.</p>
+        </div>
+        <div class="stack">
+          <div class="card human" id="humanCard" hidden>
+            <h2>இதற்கு மனித உதவி தேவை</h2>
+            <p>இது முக்கியமான கடிதம். இலவச உதவி கிடைக்கும் இடங்கள்:</p>
+            <ul id="contacts"></ul>
+          </div>
+          <button class="btn saffron" id="remindBtn">நினைவூட்டல் அமைக்கவும்</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Reminders -->
+    <section class="screen" id="screen-reminders" hidden>
+      <p class="step">படி 4 / 4 · காவல்</p>
+      <h1>நான் நினைவூட்டுவேன்</h1>
+      <p class="lead">கடைசி தேதிக்கு 3 நாள் மற்றும் 1 நாள் முன்பு அழைப்பேன்.</p>
+      <div class="cols">
+        <div class="card stack"><ul id="reminderList" class="rem-list"><li class="muted">நினைவூட்டல் இல்லை</li></ul></div>
+        <div class="card call stack" id="callCard" hidden>
+          <span class="label" id="callChannel"></span>
+          <p class="summary" id="callScript"></p>
+          <div class="btn-row">
+            <button class="btn primary" data-answer="ஆம்">ஆம், கட்டிவிட்டேன்</button>
+            <button class="btn outline" data-answer="இல்லை">இன்னும் இல்லை</button>
+          </div>
+          <p class="note" id="callReply" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Help -->
+    <section class="screen" id="screen-help" hidden>
+      <h1>மனித உதவி</h1>
+      <div class="card stack"><ul id="helpContacts"></ul><p class="muted">Contacts marked VERIFY must be checked by hand before the demo.</p></div>
+    </section>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
