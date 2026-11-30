@@ -1,0 +1,29 @@
+[
+  {
+    "file": "tneb_sample.jpg",
+    "expected": {
+      "notice_type": "tneb_disconnection",
+      "amount": 2780,
+      "due_date": "2026-12-05",
+      "risk": "medium"
+    }
+  },
+  {
+    "file": "tax_sample.jpg",
+    "expected": {
+      "notice_type": "property_tax_demand",
+      "amount": 8450,
+      "due_date": "2026-12-31",
+      "risk": "medium"
+    }
+  },
+  {
+    "file": "court_sample.jpg",
+    "expected": {
+      "notice_type": "court_summons",
+      "amount": null,
+      "due_date": "2026-12-20",
+      "risk": "high"
+    }
+  }
+]

@@ -1,59 +1,121 @@
-"""Accuracy eval: real notice photos vs hand-written ground truth.
+"""Accuracy eval: compare Gemini extractions against fixtures/expected.json.
 
-fixtures/expected.json:
-  [{"file": "tneb_01.jpg", "amount": 4250, "due_date": "2026-12-12"}, ...]
-Photos go in fixtures/notices/. Needs GEMINI_API_KEY + LLM_MODEL (or Sarvam).
+Usage (from repo root):
+    python -m eval.run_eval
+    # or inside Docker:
+    docker compose run --rm kaaval python -m eval.run_eval
 
-Run:  python -m eval.run_eval            (from repo root)
-      EXTRACT_PROVIDER=sarvam python -m eval.run_eval
-Prints the headline number for the deck: "X of N amounts and dates correct".
+Add real (redacted) notice photos to fixtures/notices/ and truth values to
+fixtures/expected.json (copy expected.example.json as a template).
+
+Output: a table per file, then aggregate precision for amount and due_date.
 """
+
 import json
 import mimetypes
 import sys
 from pathlib import Path
 
-from app import config, extract
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from app import config  # noqa: E402  (needs sys.path set first)
+from app.extract import ExtractError, KeyNotSet, extract, prepare_image  # noqa: E402
+
+NOTICES_DIR = ROOT / "fixtures" / "notices"
+EXPECTED_FILE = ROOT / "fixtures" / "expected.json"
+TOLERANCE_AMT = 0.01   # fractional; ≤1 % rounding allowed
+TOLERANCE_DAYS = 0     # date must match exactly
 
 
-def main() -> int:
-    exp_path = ROOT / "fixtures" / "expected.json"
-    if not exp_path.exists():
-        print("fixtures/expected.json missing. Write ground truth by hand first.")
-        return 1
-    expected = json.loads(exp_path.read_text(encoding="utf-8"))
-    amt_ok = date_ok = both_ok = 0
-    rows = []
-    for item in expected:
-        img = ROOT / "fixtures" / "notices" / item["file"]
-        mime = mimetypes.guess_type(img.name)[0] or "image/jpeg"
-        try:
-            got = extract.extract(img.read_bytes(), mime)
-        except Exception as e:  # noqa: BLE001
-            rows.append((item["file"], "ERROR", str(e)))
-            continue
-        a = got["amount"]["value"]
-        d = got["due_date"]["value"]
-        a_good = (a is None and item.get("amount") is None) or (
-            a is not None and item.get("amount") is not None and abs(a - item["amount"]) < 0.5
-        )
-        d_good = d == item.get("due_date")
-        amt_ok += a_good
-        date_ok += d_good
-        both_ok += a_good and d_good
-        rows.append((item["file"], "OK" if a_good and d_good else "MISS", f"amount={a} date={d}"))
+def _load_expected() -> list[dict]:
+    if not EXPECTED_FILE.exists():
+        print(f"[eval] {EXPECTED_FILE} not found – nothing to evaluate.")
+        sys.exit(0)
+    return json.loads(EXPECTED_FILE.read_text(encoding="utf-8"))
 
-    n = len(expected)
-    for r in rows:
-        print(f"{r[1]:5} {r[0]:30} {r[2]}")
-    print(f"\nProvider: {config.EXTRACT_PROVIDER}")
-    print(f"Amounts correct: {amt_ok} of {n}")
-    print(f"Dates correct:   {date_ok} of {n}")
-    print(f"{both_ok} of {n} notices fully correct (amount and date)")
-    return 0
+
+def _amount_ok(got, want) -> bool:
+    if want is None:
+        return got is None
+    if got is None:
+        return False
+    return abs(got - want) / max(abs(want), 1) <= TOLERANCE_AMT
+
+
+def _date_ok(got, want) -> bool:
+    return got == want
+
+
+def _run_one(file: str, expected: dict) -> dict:
+    path = NOTICES_DIR / file
+    if not path.exists():
+        return {"file": file, "status": "SKIP", "reason": "file not found"}
+    mime = mimetypes.guess_type(path.name)[0] or "image/jpeg"
+    try:
+        image, mime2 = prepare_image(path.read_bytes(), mime)
+        result = extract(image, mime2)
+    except KeyNotSet as e:
+        return {"file": file, "status": "ERROR", "reason": f"key not set: {e}"}
+    except ExtractError as e:
+        return {"file": file, "status": "ERROR", "reason": str(e)}
+    except Exception as e:  # noqa: BLE001
+        return {"file": file, "status": "ERROR", "reason": repr(e)}
+
+    got_amount = result.get("amount", {}).get("value")
+    got_date = result.get("due_date", {}).get("value")
+    got_type = result.get("notice_type")
+    got_risk = result.get("risk")
+
+    amt_ok = _amount_ok(got_amount, expected.get("amount"))
+    date_ok = _date_ok(got_date, expected.get("due_date"))
+    type_ok = got_type == expected.get("notice_type")
+    risk_ok = got_risk == expected.get("risk")
+
+    return {
+        "file": file,
+        "status": "OK",
+        "notice_type": f"{'✓' if type_ok else '✗'} got={got_type!r} want={expected.get('notice_type')!r}",
+        "amount":      f"{'✓' if amt_ok else '✗'} got={got_amount} want={expected.get('amount')}",
+        "due_date":    f"{'✓' if date_ok else '✗'} got={got_date!r} want={expected.get('due_date')!r}",
+        "risk":        f"{'✓' if risk_ok else '✗'} got={got_risk!r} want={expected.get('risk')!r}",
+        "_amt_ok": amt_ok,
+        "_date_ok": date_ok,
+        "_type_ok": type_ok,
+        "_risk_ok": risk_ok,
+    }
+
+
+def main() -> None:
+    if not (config.GEMINI_API_KEY and config.LLM_MODEL):
+        print("[eval] GEMINI_API_KEY or LLM_MODEL not set – cannot run eval.")
+        sys.exit(1)
+
+    rows = _load_expected()
+    if not NOTICES_DIR.exists():
+        print(f"[eval] {NOTICES_DIR} does not exist. Add notice photos there.")
+        sys.exit(0)
+
+    results = []
+    for row in rows:
+        r = _run_one(row["file"], row["expected"])
+        results.append(r)
+        print(f"\n── {r['file']} ({r['status']})")
+        if r["status"] == "OK":
+            for k in ("notice_type", "amount", "due_date", "risk"):
+                print(f"   {k:12s}: {r[k]}")
+        else:
+            print(f"   {r.get('reason', '')}")
+
+    done = [r for r in results if r["status"] == "OK"]
+    if done:
+        pct = lambda key: 100 * sum(r[key] for r in done) / len(done)  # noqa: E731
+        print(f"\n── Summary ({len(done)}/{len(results)} files extracted)")
+        print(f"   notice_type : {pct('_type_ok'):.0f} %")
+        print(f"   amount      : {pct('_amt_ok'):.0f} %")
+        print(f"   due_date    : {pct('_date_ok'):.0f} %")
+        print(f"   risk        : {pct('_risk_ok'):.0f} %")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

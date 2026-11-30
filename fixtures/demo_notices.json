@@ -1,62 +1,108 @@
 [
   {
     "id": "tneb_sample",
-    "label_ta": "மின் கட்டண அறிவிப்பு (மாதிரி)",
+    "label_ta": "மின் இணைப்பு துண்டிப்பு அறிவிப்பு",
     "lines": [
-      {"text": "மின் இணைப்பு துண்டிப்பு அறிவிப்பு", "style": "title"},
-      {"text": "மின் இணைப்பு எண்: 000-000-000 (மாதிரி)"},
-      {"text": "தங்கள் மின் கட்டணம் நிலுவையில் உள்ளது."},
-      {"text": "நிலுவைத் தொகை: ₹4,250.00", "field": "amount"},
-      {"text": "கடைசி தேதி: 12.12.2026", "field": "due_date"},
-      {"text": "தவறினால் மின் இணைப்பு துண்டிக்கப்படும்."},
-      {"text": "— உதவிப் பொறியாளர் (மாதிரி கடிதம்)"}
+      "TANGEDCO – Tamil Nadu Generation and Distribution Corporation Ltd.",
+      "ELECTRICITY DISCONNECTION NOTICE",
+      "Consumer No: 072-005-1234",
+      "Name: முத்துராமன் வேலுசாமி",
+      "Address: 14, குமார் நகர், திருச்சிராப்பள்ளி – 620 018",
+      "Outstanding Amount: ₹2,780",
+      "Due Date: 05/12/2026",
+      "If the above amount is not paid before the due date, your electricity",
+      "supply will be disconnected without further notice.",
+      "Payment: TNEB counter / TANGEDCO website / Common Service Centre"
     ],
     "extraction": {
       "notice_type": "tneb_disconnection",
-      "authority": "TNEB",
-      "amount": {"value": 4250, "raw": "₹4,250.00", "confidence": 0.95, "bbox": null},
-      "due_date": {"value": "2026-12-12", "raw": "12.12.2026", "confidence": 0.93, "bbox": null},
-      "consequence": "Power connection will be disconnected",
-      "risk": "medium"
+      "authority": "TANGEDCO – Tamil Nadu Generation and Distribution Corporation Ltd.",
+      "amount": {
+        "value": 2780,
+        "raw": "₹2,780",
+        "confidence": 0.97,
+        "bbox": [420, 60, 455, 400]
+      },
+      "due_date": {
+        "value": "2026-12-05",
+        "raw": "05/12/2026",
+        "confidence": 0.96,
+        "bbox": [470, 60, 505, 400]
+      },
+      "consequence": "Electricity supply will be disconnected without further notice.",
+      "risk": "medium",
+      "summary_en": "TANGEDCO electricity disconnection notice for ₹2,780 due 5 December 2026."
     }
   },
   {
     "id": "tax_sample_misread",
-    "label_ta": "சொத்து வரி (மாதிரி · தவறான வாசிப்பு)",
+    "label_ta": "சொத்து வரி கேடுப்பு அறிவிப்பு (தவறான வாசிப்பு மாதிரி)",
     "lines": [
-      {"text": "சொத்து வரி கேட்பு அறிவிப்பு", "style": "title"},
-      {"text": "மதிப்பீட்டு எண்: 00/000/00000 (மாதிரி)"},
-      {"text": "2026-27 முதல் அரையாண்டு வரி"},
-      {"text": "செலுத்த வேண்டிய தொகை: ₹2,780", "field": "amount"},
-      {"text": "செலுத்த கடைசி நாள்: 20.12.2026", "field": "due_date"},
-      {"text": "தாமதமானால் 1% அபராதம் விதிக்கப்படும்."}
+      "Greater Chennai Corporation",
+      "PROPERTY TAX DEMAND NOTICE",
+      "Assessment No: CHN-042-7891",
+      "Owner: லக்ஷ்மி நாராயணன்",
+      "Property: 7/B, அண்ணா நகர் 3வது தெரு, சென்னை – 600 040",
+      "Tax Period: April 2026 – September 2026",
+      "Total Amount Due: ₹8,450",
+      "Penalty if paid after due date: ₹422",
+      "Last Date for Payment: 31/12/2026",
+      "Pay at: Corporation office / online at chennaicorporation.gov.in"
     ],
     "extraction": {
       "notice_type": "property_tax_demand",
       "authority": "Greater Chennai Corporation",
-      "amount": {"value": 2180, "raw": "₹2,?80", "confidence": 0.52, "bbox": null},
-      "due_date": {"value": "2026-12-20", "raw": "20.12.2026", "confidence": 0.9, "bbox": null},
-      "consequence": "1% penalty if late",
-      "risk": "low"
+      "amount": {
+        "value": 422,
+        "raw": "₹422",
+        "confidence": 0.52,
+        "bbox": [510, 60, 545, 420]
+      },
+      "due_date": {
+        "value": "2026-12-31",
+        "raw": "31/12/2026",
+        "confidence": 0.94,
+        "bbox": [570, 60, 605, 400]
+      },
+      "consequence": "Penalty of ₹422 will be added if paid after the due date.",
+      "risk": "medium",
+      "summary_en": "Greater Chennai Corporation property tax demand of ₹8,450 due 31 December 2026. Demo shows a low-confidence misread (₹422 instead of ₹8,450) so the user is prompted to confirm."
     }
   },
   {
     "id": "court_sample",
-    "label_ta": "நீதிமன்ற அழைப்பாணை (மாதிரி)",
+    "label_ta": "நீதிமன்ற அழைப்பாணை",
     "lines": [
-      {"text": "நீதிமன்ற அழைப்பாணை", "style": "title"},
-      {"text": "வழக்கு எண்: 000/2026 (மாதிரி)"},
-      {"text": "தாங்கள் கீழ்க்கண்ட தேதியில் ஆஜராக வேண்டும்."},
-      {"text": "ஆஜராக வேண்டிய நாள்: 18.12.2026", "field": "due_date"},
-      {"text": "தவறினால் தங்கள் இல்லாமலேயே விசாரணை நடைபெறும்."}
+      "IN THE COURT OF THE SUB-MAGISTRATE, MADURAI",
+      "SUMMONS",
+      "Case No: MC 1123/2026",
+      "To: பழனிசாமி ஆண்டோணி",
+      "   22, மேலக்கோட்டை தெரு, மதுரை – 625 001",
+      "You are hereby summoned to appear before this court on 20/12/2026",
+      "at 10:30 AM in the above case as a witness.",
+      "Failure to appear without valid excuse may lead to issuance of a",
+      "warrant against you.",
+      "Issued by order of the court.",
+      "Sub-Magistrate, Madurai"
     ],
     "extraction": {
       "notice_type": "court_summons",
-      "authority": "Court",
-      "amount": {"value": null, "raw": null, "confidence": 0.0, "bbox": null},
-      "due_date": {"value": "2026-12-18", "raw": "18.12.2026", "confidence": 0.9, "bbox": null},
-      "consequence": "Case may proceed without you",
-      "risk": "high"
+      "authority": "Court of the Sub-Magistrate, Madurai",
+      "amount": {
+        "value": null,
+        "raw": null,
+        "confidence": 0.0,
+        "bbox": null
+      },
+      "due_date": {
+        "value": "2026-12-20",
+        "raw": "20/12/2026",
+        "confidence": 0.95,
+        "bbox": [310, 55, 348, 480]
+      },
+      "consequence": "Failure to appear may lead to issuance of a warrant.",
+      "risk": "high",
+      "summary_en": "Court summons to appear as witness on 20 December 2026 at Madurai Sub-Magistrate court."
     }
   }
 ]

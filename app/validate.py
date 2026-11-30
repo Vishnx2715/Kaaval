@@ -41,4 +41,7 @@ def check(extraction: dict, today: date | None = None) -> dict:
     if extraction.get("notice_type") in PAYMENT_TYPES:
         blocking.add("amount_missing")
     ask_officer = bool(blocking & set(flags))
+    # Photo of something that is not a notice (or totally unreadable).
+    if amt["value"] is None and due["value"] is None and not extraction.get("notice_type"):
+        flags.append("nothing_found")
     return {"flags": flags, "needs_confirm": needs_confirm, "days_left": days_left, "ask_officer": ask_officer}

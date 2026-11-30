@@ -32,6 +32,18 @@ To go live: `cp .env.example .env`, fill in the keys, then `docker compose up --
 3. **Explain**: plain Tamil, from verified templates (`app/data/notice_types.json`). High-risk notices show free legal-aid contacts.
 4. **Guard**: reminders 3 days and 1 day before the deadline. User answers by voice.
 
+## Troubleshooting photo reading
+
+Test one photo from the terminal. It prints the exact error:
+
+```bash
+python -m app.extract path/to/photo.jpg
+```
+
+- `bad_key`: GEMINI_API_KEY is wrong.
+- `bad_model` / `rate_limit`: Kaaval automatically tries `LLM_FALLBACK_MODELS` (default `gemini-3.5-flash,gemini-2.5-flash`).
+- Photos are auto-rotated (EXIF), converted from HEIC/PNG/WebP to JPEG and shrunk to 2000 px before reading, so the highlight boxes line up with the image.
+
 ## Accuracy eval
 
 Put real (redacted) notice photos in `fixtures/notices/` and the true values in `fixtures/expected.json` (see `expected.example.json`). Then:

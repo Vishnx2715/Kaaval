@@ -15,14 +15,21 @@ OFFSETS = [(3, "day_minus_3"), (1, "day_minus_1")]
 
 
 def schedule(notice_id: str, due: str) -> list[str]:
+    """Day -3 and day -1 reminders. Deadline closer than that -> one reminder soon.
+    Deadline already passed -> nothing (the UI tells the user to act today).
+    Safe to call twice: existing labels are not duplicated."""
     due_d = date.fromisoformat(due)
+    now = datetime.now(IST)
+    existing = {r["label"] for r in db.list_reminders(notice_id)}
     ids = []
     for days, label in OFFSETS:
-        fire_d = due_d - timedelta(days=days)
-        fire_at = datetime.combine(fire_d, time(10, 0), tzinfo=IST)
-        if fire_at < datetime.now(IST):
-            continue  # too late for this one
+        fire_at = datetime.combine(due_d - timedelta(days=days), time(10, 0), tzinfo=IST)
+        if fire_at < now or label in existing:
+            continue
         ids.append(db.add_reminder(notice_id, fire_at.astimezone(timezone.utc).isoformat(), label))
+    if not ids and not existing and due_d >= now.date():
+        soon = now + timedelta(minutes=30)
+        ids.append(db.add_reminder(notice_id, soon.astimezone(timezone.utc).isoformat(), "soon"))
     return ids
 
 
@@ -46,8 +53,9 @@ def fire(reminder: dict, lang: str = "ta") -> dict:
     notice = db.get_notice(reminder["notice_id"])
     default_msg = "Kaaval reminder." if lang == "en" else "காவல் நினைவூட்டல்."
     script = reminder_script(notice, lang) if notice else default_msg
-    channel = "call" if (config.TELEPHONY_SID and config.TELEPHONY_TOKEN) else "simulated"
-    # TODO: real call via Twilio or Exotel when keys are set.
+    # Real phone calls are not wired yet (TODO: Twilio / Exotel). Say so honestly
+    # instead of pretending, even when telephony keys are present.
+    channel = "simulated"
     db.set_reminder_status(reminder["id"], "delivered")
     return {"reminder_id": reminder["id"], "channel": channel, "script": script}
 

@@ -36,8 +36,15 @@ def init() -> None:
                 status TEXT NOT NULL DEFAULT 'scheduled',
                 answer TEXT
             );
+            CREATE TABLE IF NOT EXISTS settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
             """
         )
+        cols = {r["name"] for r in c.execute("PRAGMA table_info(notices)").fetchall()}
+        if "completed" not in cols:
+            c.execute("ALTER TABLE notices ADD COLUMN completed INTEGER DEFAULT 0")
 
 
 def now_iso() -> str:
@@ -63,6 +70,12 @@ def get_notice(nid: str) -> dict | None:
     out["extraction"] = json.loads(out["extraction"])
     out["final"] = json.loads(out["final"]) if out["final"] else None
     return out
+
+
+def list_notices(limit: int = 30) -> list[dict]:
+    with _conn() as c:
+        rows = c.execute("SELECT id FROM notices ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
+    return [get_notice(r["id"]) for r in rows]
 
 
 def confirm_notice(nid: str, final: dict) -> None:
@@ -105,3 +118,81 @@ def due_reminders(now: str) -> list[dict]:
             "SELECT * FROM reminders WHERE status = 'scheduled' AND fire_at <= ?", (now,)
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def set_notice_completed(nid: str, completed: bool) -> bool:
+    with _conn() as c:
+        cur = c.execute("UPDATE notices SET completed = ? WHERE id = ?", (1 if completed else 0, nid))
+        return cur.rowcount > 0
+
+
+def delete_notice(nid: str) -> bool:
+    with _conn() as c:
+        c.execute("DELETE FROM reminders WHERE notice_id = ?", (nid,))
+        cur = c.execute("DELETE FROM notices WHERE id = ?", (nid,))
+        return cur.rowcount > 0
+
+
+def delete_notices_by_scope(scope: str) -> list[str]:
+    """Delete 'samples', 'completed', or 'all' notices and return deleted IDs."""
+    with _conn() as c:
+        if scope == "samples":
+            rows = c.execute("SELECT id FROM notices WHERE source LIKE 'sample:%'").fetchall()
+        elif scope == "completed":
+            rows = c.execute("SELECT id FROM notices WHERE completed = 1").fetchall()
+        elif scope == "all":
+            rows = c.execute("SELECT id FROM notices").fetchall()
+        else:
+            return []
+        ids = [r["id"] for r in rows]
+        for nid in ids:
+            c.execute("DELETE FROM reminders WHERE notice_id = ?", (nid,))
+            c.execute("DELETE FROM notices WHERE id = ?", (nid,))
+    return ids
+
+
+def delete_reminder(rid: str) -> bool:
+    with _conn() as c:
+        cur = c.execute("DELETE FROM reminders WHERE id = ?", (rid,))
+        return cur.rowcount > 0
+
+
+def delete_completed_reminders() -> int:
+    with _conn() as c:
+        cur = c.execute("DELETE FROM reminders WHERE status = 'answered'")
+        return cur.rowcount
+
+
+DEFAULT_PROFILE = {
+    "name": "",
+    "phone": "",
+    "city": "",
+    "lang": "ta",
+    "notify_browser": True,
+    "auto_speak": True,
+    "registered": False,
+    "elder": False,
+}
+
+
+def get_profile() -> dict:
+    with _conn() as c:
+        row = c.execute("SELECT value FROM settings WHERE key = 'profile'").fetchone()
+    if not row:
+        return dict(DEFAULT_PROFILE)
+    try:
+        saved = json.loads(row["value"])
+        return {**DEFAULT_PROFILE, **saved}
+    except Exception:
+        return dict(DEFAULT_PROFILE)
+
+
+def save_profile(data: dict) -> dict:
+    merged = {**get_profile(), **{k: v for k, v in data.items() if k in DEFAULT_PROFILE}}
+    with _conn() as c:
+        c.execute(
+            "INSERT INTO settings (key, value) VALUES ('profile', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (json.dumps(merged, ensure_ascii=False),),
+        )
+    return merged

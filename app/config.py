@@ -30,6 +30,8 @@ def _env(name: str, default: str = "") -> str:
 
 GEMINI_API_KEY = _env("GEMINI_API_KEY")
 LLM_MODEL = _env("LLM_MODEL")  # set from Google AI Studio, do not hardcode
+# Tried in order if LLM_MODEL is missing, over quota or busy.
+LLM_FALLBACK_MODELS = [m.strip() for m in _env("LLM_FALLBACK_MODELS", "gemini-3.5-flash,gemini-2.5-flash").split(",") if m.strip()]
 SARVAM_API_KEY = _env("SARVAM_API_KEY")
 EXTRACT_PROVIDER = _env("EXTRACT_PROVIDER", "gemini").lower()  # gemini | sarvam
 TELEPHONY_SID = _env("TELEPHONY_SID")
@@ -54,8 +56,9 @@ def key_status() -> dict:
     """What is configured. Shown on screen so judges see 'key not set' clearly."""
     return {
         "demo_mode": DEMO_MODE,
-        "extract": bool(GEMINI_API_KEY and LLM_MODEL) if EXTRACT_PROVIDER == "gemini" else bool(SARVAM_API_KEY),
+        "extract": (bool(GEMINI_API_KEY and LLM_MODEL) if EXTRACT_PROVIDER == "gemini" else bool(SARVAM_API_KEY)) and not VOICE_DEMO,
         "extract_provider": EXTRACT_PROVIDER,
         "voice": bool(SARVAM_API_KEY) and not VOICE_DEMO,
-        "telephony": bool(TELEPHONY_SID and TELEPHONY_TOKEN),
+        "telephony": False,  # real calls not wired yet; reminders play in the browser
+        "model": LLM_MODEL or None,
     }

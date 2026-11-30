@@ -10,6 +10,7 @@ services:
       EXTRACT_PROVIDER: ${EXTRACT_PROVIDER:-gemini}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       LLM_MODEL: ${LLM_MODEL:-}
+      LLM_FALLBACK_MODELS: ${LLM_FALLBACK_MODELS:-gemini-3.5-flash,gemini-2.5-flash}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
       SARVAM_STT_MODEL: ${SARVAM_STT_MODEL:-saaras:v4}
       SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v3}

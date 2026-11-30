@@ -1,103 +1,167 @@
-"""Speech in/out behind one interface, so providers can be swapped.
+"""Voice I/O: TTS, STT, yes/no intent.
 
-stt(audio, mime) -> {"text": str, "provider": str}
-tts(text)        -> {"audio_url": str | None, "text": str, "provider": str}
+voice.tts(text, lang) -> dict
+    Returns {"url": str | None, "provider": str, "fallback": bool}
+    - Sarvam TTS when SARVAM_API_KEY is set and VOICE_DEMO is False.
+    - Otherwise returns {"url": None, "provider": "browser", "fallback": True}
+      so the frontend uses the Web Speech API.
 
-Provider: Sarvam (docs.sarvam.ai).
-  STT: POST https://api.sarvam.ai/speech-to-text  (multipart: file, model, language_code, mode)
-  TTS: POST https://api.sarvam.ai/text-to-speech  (json: text, language_code, model, speaker) -> {"audios": [base64 wav]}
+voice.stt(audio_bytes, mime, hint, lang) -> dict
+    Returns {"text": str, "provider": str}
+    - Sarvam STT when available; otherwise returns the hint verbatim (demo).
 
-No key, or Sarvam fails -> fallback: browser speaks the text (Web Speech API, ta-IN),
-and STT returns the button hint. The app never crashes on a voice error.
+voice.yes_no(text) -> "yes" | "no" | "unclear"
+    Classify a short utterance as affirmative / negative / unknown.
 """
-import base64
+
+from __future__ import annotations
+
 import hashlib
 import re
+from pathlib import Path
 
 import httpx
 
 from . import config
 
-SARVAM_BASE = "https://api.sarvam.ai"
-TIMEOUT = httpx.Timeout(30.0)
-AUDIO_DIR = config.DATA_DIR / "audio"
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+_AUDIO_DIR: Path = config.DATA_DIR / "audio"
 
 
-def _headers() -> dict:
-    return {"api-subscription-key": config.SARVAM_API_KEY}
+def _audio_path(text: str, lang: str, pace: float = 0.9) -> Path:
+    """Deterministic filename so identical text and pace is not synthesised twice."""
+    digest = hashlib.md5(f"{lang}:{text}:{pace:.2f}".encode()).hexdigest()[:16]
+    return _AUDIO_DIR / f"{digest}.wav"
 
 
-def _live() -> bool:
-    return bool(config.SARVAM_API_KEY) and config.VOICE_DEMO is False
+# ---------------------------------------------------------------------------
+# TTS
+# ---------------------------------------------------------------------------
 
+def _sarvam_tts(text: str, lang: str, pace: float = 0.9) -> dict:
+    """Call Sarvam bulbul TTS. Returns the saved audio URL or falls back."""
+    path = _audio_path(text, lang, pace)
+    if path.exists():
+        u = f"/audio/{path.name}"
+        return {"audio_url": u, "url": u, "text": text, "provider": "sarvam", "fallback": False, "pace": pace}
 
-def _lang_code(lang: str) -> str:
-    return "en-IN" if lang == "en" else "ta-IN"
-
-
-def stt(audio: bytes, mime: str = "audio/webm", hint: str | None = None, lang: str = "ta") -> dict:
-    if not _live() or not audio:
-        default_hint = "Yes" if lang == "en" else "ஆம்"
-        return {"text": hint or default_hint, "provider": "demo"}
-    ext = "webm" if "webm" in mime else ("ogg" if "ogg" in mime else ("mp4" if "mp4" in mime else "wav"))
-    try:
-        r = httpx.post(
-            f"{SARVAM_BASE}/speech-to-text",
-            headers=_headers(),
-            files={"file": (f"speech.{ext}", audio, mime.split(";")[0])},
-            data={"model": config.SARVAM_STT_MODEL, "language_code": _lang_code(lang), "mode": "transcribe"},
-            timeout=TIMEOUT,
-        )
-        r.raise_for_status()
-        return {"text": (r.json().get("transcript") or "").strip(), "provider": "sarvam"}
-    except Exception as exc:  # noqa: BLE001
-        print("sarvam stt error:", exc, getattr(getattr(exc, "response", None), "text", ""))
-        return {"text": "", "provider": "error", "error": str(exc)}
-
-
-def for_speech(text: str, lang: str = "ta") -> str:
-    """'₹4,250' reads badly aloud -> '4250 ரூபாய்' or '4250 rupees'."""
-    unit = "rupees" if lang == "en" else "ரூபாய்"
-    return re.sub(r"₹\s?([\d,]+(?:\.\d+)?)", lambda m: f"{m.group(1).replace(',', '')} {unit}", text)
-
-
-def tts(text: str, lang: str = "ta") -> dict:
-    fallback = {"audio_url": None, "text": text, "provider": "browser"}
-    if not _live():
-        return fallback
-    key = hashlib.sha1(f"{lang}|{config.SARVAM_TTS_MODEL}|{config.SARVAM_SPEAKER}|{text}".encode()).hexdigest()[:16]
-    path = AUDIO_DIR / f"{key}.wav"
-    if path.exists():  # cache: same sentence, same audio, no extra API cost
-        return {"audio_url": f"/audio/{key}.wav", "text": text, "provider": "sarvam"}
-    payload = {
-        "text": for_speech(text, lang),
-        "language_code": _lang_code(lang),
+    # Sarvam expects BCP-47 locale codes.
+    locale = "ta-IN" if lang == "ta" else "en-IN"
+    payload: dict = {
+        "inputs": [text],
+        "target_language_code": locale,
         "model": config.SARVAM_TTS_MODEL,
-        "pace": 0.9,
-        "enable_preprocessing": True,  # Sarvam normalises numbers and dates
+        "enable_preprocessing": True,
+        "pace": pace,
     }
     if config.SARVAM_SPEAKER:
         payload["speaker"] = config.SARVAM_SPEAKER
+
     try:
-        r = httpx.post(f"{SARVAM_BASE}/text-to-speech", headers=_headers(), json=payload, timeout=TIMEOUT)
-        r.raise_for_status()
-        AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(base64.b64decode(r.json()["audios"][0]))
-        return {"audio_url": f"/audio/{key}.wav", "text": text, "provider": "sarvam"}
+        resp = httpx.post(
+            "https://api.sarvam.ai/text-to-speech",
+            json=payload,
+            headers={"api-subscription-key": config.SARVAM_API_KEY},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        # Sarvam returns base64-encoded WAV in data["audios"][0]
+        import base64
+        audio_b64: str = data["audios"][0]
+        audio_bytes = base64.b64decode(audio_b64)
+        _AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(audio_bytes)
+        u = f"/audio/{path.name}"
+        return {"audio_url": u, "url": u, "text": text, "provider": "sarvam", "fallback": False, "pace": pace}
     except Exception as exc:  # noqa: BLE001
-        print("sarvam tts error:", exc, getattr(getattr(exc, "response", None), "text", ""))
-        fallback["error"] = str(exc)
-        return fallback
+        print(f"[voice] sarvam tts error: {exc}")
+        return {"audio_url": None, "url": None, "text": text, "provider": "browser", "fallback": True, "pace": pace}
 
 
-YES_WORDS = {"ஆம்", "ஆமா", "சரி", "ஆமாம்", "கட்டிவிட்டேன்", "கட்டிட்டேன்", "yes", "s", "correct", "ok", "okay"}
-NO_WORDS = {"இல்லை", "இல்ல", "தப்பு", "தவறு", "இன்னும்", "no", "wrong"}
+def tts(text: str, lang: str = "ta", pace: float = 0.9) -> dict:
+    """Synthesise speech. Falls back to browser TTS when no key is set."""
+    if config.SARVAM_API_KEY and not config.VOICE_DEMO:
+        return _sarvam_tts(text, lang, pace)
+    return {"audio_url": None, "url": None, "text": text, "provider": "browser", "fallback": True, "pace": pace}
 
 
-def yes_no(text: str) -> str | None:
-    words = {w.strip(".,!?।").lower() for w in text.split()}
-    if words & NO_WORDS:
-        return "no"
-    if words & YES_WORDS:
+# ---------------------------------------------------------------------------
+# STT
+# ---------------------------------------------------------------------------
+
+def _sarvam_stt(audio_bytes: bytes, mime: str, hint: str | None, lang: str) -> dict:
+    """Call Sarvam saaras STT."""
+    locale = "ta-IN" if lang == "ta" else "en-IN"
+    # Sarvam expects multipart/form-data with the audio file.
+    ext = "webm"
+    if "wav" in mime:
+        ext = "wav"
+    elif "ogg" in mime:
+        ext = "ogg"
+    elif "mp4" in mime or "mpeg" in mime:
+        ext = "mp4"
+
+    try:
+        resp = httpx.post(
+            "https://api.sarvam.ai/speech-to-text",
+            files={"file": (f"audio.{ext}", audio_bytes, mime)},
+            data={
+                "model": config.SARVAM_STT_MODEL,
+                "language_code": locale,
+            },
+            headers={"api-subscription-key": config.SARVAM_API_KEY},
+            timeout=20,
+        )
+        resp.raise_for_status()
+        transcript: str = resp.json().get("transcript", "")
+        return {"text": transcript, "provider": "sarvam"}
+    except Exception as exc:  # noqa: BLE001
+        print(f"[voice] sarvam stt error: {exc}")
+        return {"text": hint or "", "provider": "fallback"}
+
+
+def stt(audio_bytes: bytes, mime: str, hint: str | None = None, lang: str = "ta") -> dict:
+    """Transcribe speech. Returns demo text when no key is set."""
+    if config.SARVAM_API_KEY and not config.VOICE_DEMO:
+        return _sarvam_stt(audio_bytes, mime, hint, lang)
+    # Demo: return whatever the UI sent as a hint (pre-filled for the demo flow).
+    return {"text": hint or "ஆம்", "provider": "demo"}
+
+
+# ---------------------------------------------------------------------------
+# Yes / No intent classifier
+# ---------------------------------------------------------------------------
+
+_YES_PATTERNS = re.compile(
+    r"\b("
+    r"yes|yeah|yep|correct|right|ok|okay|confirm|sure|fine|absolutely|exactly|confirmed"
+    r"|ஆம்|ஆமா|சரி|ஆம|ஒரே|சொல்கிறீர்கள்|ஆமாம்"
+    r")\b",
+    re.IGNORECASE | re.UNICODE,
+)
+
+_NO_PATTERNS = re.compile(
+    r"\b("
+    r"no|nope|wrong|incorrect|not right|not correct|change|different|fix|edit"
+    r"|இல்லை|இல்ல|தவறு|மாற்று|சரியில்லை"
+    r")\b",
+    re.IGNORECASE | re.UNICODE,
+)
+
+
+def yes_no(text: str | None) -> str:
+    """Return 'yes', 'no', or 'unclear'."""
+    if not text:
+        return "unclear"
+    t = text.strip()
+    has_yes = bool(_YES_PATTERNS.search(t))
+    has_no = bool(_NO_PATTERNS.search(t))
+    if has_yes and not has_no:
         return "yes"
-    return None
+    if has_no and not has_yes:
+        return "no"
+    return "unclear"

@@ -1,485 +1,1803 @@
 // Kaaval front end. Vanilla JS, no build step.
+"use strict";
 const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+const icon = (name, cls = "ic") => {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("class", cls);
+  const u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  u.setAttribute("href", `#i-${name}`);
+  s.appendChild(u);
+  return s;
+};
+
+// ---------------------------------------------------------------- i18n
 const TA_MONTHS = ["ஜனவரி","பிப்ரவரி","மார்ச்","ஏப்ரல்","மே","ஜூன்","ஜூலை","ஆகஸ்ட்","செப்டம்பர்","அக்டோபர்","நவம்பர்","டிசம்பர்"];
 const EN_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const TYPE_LABELS = {
-  ta: {
-    tneb_disconnection: "மின் இணைப்பு துண்டிப்பு அறிவிப்பு",
-    property_tax_demand: "சொத்து வரி கேட்பு அறிவிப்பு",
-    court_summons: "நீதிமன்ற அழைப்பாணை",
-    tehsildar_notice: "வட்டாட்சியர் அலுவலக அறிவிப்பு",
-    other: "அரசு அறிவிப்பு",
-  },
-  en: {
-    tneb_disconnection: "Electricity Disconnection Notice",
-    property_tax_demand: "Property Tax Demand Notice",
-    court_summons: "Court Summons",
-    tehsildar_notice: "Tahsildar Office Notice",
-    other: "Government Notice",
-  },
+  ta: { tneb_disconnection: "மின் இணைப்பு துண்டிப்பு அறிவிப்பு", property_tax_demand: "சொத்து வரி கேட்பு அறிவிப்பு", court_summons: "நீதிமன்ற அழைப்பாணை", tehsildar_notice: "வட்டாட்சியர் அலுவலக அறிவிப்பு", other: "அரசு அறிவிப்பு" },
+  en: { tneb_disconnection: "Electricity Disconnection Notice", property_tax_demand: "Property Tax Demand", court_summons: "Court Summons", tehsildar_notice: "Tahsildar Office Notice", other: "Government Notice" },
 };
-const SAMPLE_EN = {
-  tneb_sample: "Electricity Bill Notice (Sample)",
-  tax_sample_misread: "Property Tax (Sample · Misread)",
-  court_sample: "Court Summons (Sample)",
-};
+const SAMPLE_EN = { tneb_sample: "Electricity notice (sample)", tax_sample_misread: "Property tax (sample · misread)", court_sample: "Court summons (sample)" };
+
 const I18N = {
   ta: {
-    nav_home: "புதிய கடிதம்", nav_reminders: "நினைவூட்டல்கள்", nav_family: "குடும்பம்", soon: "விரைவில்", nav_help: "மனித உதவி",
+    nav_home: "முகப்பு", nav_history: "என் கடிதங்கள்", nav_reminders: "நினைவூட்டல்கள்", nav_help: "மனித உதவி",
+    nav_settings: "அமைப்புகள் & சுயவிவரம்", nav_privacy: "தனியுரிமைக் கொள்கை",
+    add_manual: "கைமுறையாக சேர்", remove_samples: "மாதிரிகளை நீக்கு", delete_completed: "முடிந்தவற்றை நீக்கு", clear_rem: "முடிந்தவற்றை நீக்கு",
+    manual_title: "கடிதத்தை கைமுறையாக சேர்க்கவும்", manual_lead: "புகைப்படம் இல்லாமல் விவரங்களை நேரடியாக உள்ளிடவும்.",
+    manual_type: "கடித வகை", manual_auth: "அலுவலகம் / துறை", manual_note: "குறிப்பு", manual_save: "சேமித்து விளக்கம் காட்டு",
+    settings_title: "அமைப்புகள் & சுயவிவரம்", settings_lead: "உங்கள் விவரங்கள், அறிவிப்புகள் மற்றும் பதிவேற்றிய கோப்புகள்.",
+    profile_title: "பயனர் விவரம்", prof_name: "பெயர்", prof_phone: "தொலைபேசி எண்", prof_city: "ஊர் / மாவட்டம்",
+    prof_notify: "உலாவி அறிவிப்பு பாப்-அப் (Notification popup)", prof_autospeak: "விளக்கத்தை தானாகப் படிக்கவும்",
+    prof_elder: "முதியோர் பயன்முறை (பெரிய எழுத்துகள், மெதுவான குரல்)", voice_speed: "குரல் வேகம்",
+    reset_profile: "சுயவிவரத்தை மீட்டமை",
+    test_notif: "அறிவிப்பைச் சோதி", files_title: "பதிவேற்றிய கோப்புகள்", files_lead: "நீங்கள் பதிவேற்றிய கடிதப் படங்கள் & PDF கோப்புகள்.",
+    privacy_title: "தனியுரிமைக் கொள்கை", privacy_lead: "உங்கள் கடிதங்களும் தரவுகளும் எவ்வாறு பாதுகாக்கப்படுகின்றன.",
+    save: "சேமி", cancel: "ரத்து", mark_done: "கட்டியாயிற்று", mark_undone: "மீண்டும் திற", delete_btn: "நீக்கு", completed_badge: "முடிந்தது",
+    notif_due: "நினைவூட்டல் தயாராக உள்ளது", notif_open: "திற", notif_dismiss: "மூடு",
+    reg_title: "காவலுக்கு வரவேற்கிறோம்", reg_lead: "அரசு கடிதங்களுக்கான உங்கள் எளிய பாதுகாவலர்.",
+    reg_name_opt: "உங்கள் பெயர் (விருப்பமானது)", reg_city_opt: "ஊர் / மாவட்டம் (விருப்பமானது)",
+    reg_lang: "விருப்ப மொழி", reg_btn: "தொடங்கு", reg_skip: "விருந்தினராக தொடரவும்",
     next_rem_label: "அடுத்த நினைவூட்டல்", none: "இல்லை",
-    step1: "படி 1 / 4 · கடிதம்", home_title: "கடிதத்தின் படம் அனுப்புங்கள்", home_lead: "காவல் உங்கள் கடிதத்தைப் படித்து, தமிழில் சொல்லும்.",
-    photo_cta: "படம் எடுக்கவும் / தேர்வு செய்யவும்", photo_hint: "வெளிச்சத்தில் எடுங்கள்", photo_sub: "Drag & drop or click · JPG, PNG, PDF",
-    samples_title: "மாதிரி கடிதங்கள்", samples_sub: "Demo samples · no keys needed",
-    step2: "படி 2 / 4 · சரிபார்ப்பு", rb_title: "நான் படித்தது சரியா?", speaking: "காவல் பேசுகிறது…",
-    amount_label: "தொகை", date_label: "கடைசி தேதி",
-    amount_warn: "சரியாகப் படிக்க முடியவில்லை. கடிதத்தைப் பார்த்து உறுதி செய்யுங்கள்.",
-    date_warn: "தேதி உறுதியாகத் தெரியவில்லை.",
-    yes_btn: "ஆம், சரி", no_btn: "இல்லை",
-    fix_title: "சரியான விவரம்", fix_amount: "தொகை (₹)", fix_date: "கடைசி தேதி", save_btn: "சேமி",
-    step3: "படி 3 / 4 · விளக்கம்", replay_btn: "மீண்டும் கேளுங்கள்", next_steps_title: "அடுத்து என்ன செய்யலாம்",
-    disclaimer: "இது சட்ட ஆலோசனை அல்ல. முடிவு உங்களுடையது.",
+    flow_1: "கடிதம்", flow_2: "சரிபார்ப்பு", flow_3: "விளக்கம்", flow_4: "காவல்",
+    greet_m: "காலை வணக்கம்", greet_a: "மதிய வணக்கம்", greet_e: "மாலை வணக்கம்",
+    home_title: "பயமுறுத்தும் கடிதமா? காவலிடம் காட்டுங்கள்.",
+    home_lead: "கடிதத்தின் படம் எடுங்கள். காவல் அதைப் படித்து, தமிழில் சொல்லி, கடைசி தேதிக்கு முன் நினைவூட்டும்.",
+    photo_cta: "கடிதத்தைப் படம் எடுங்கள்", try_sample: "மாதிரியைப் பாருங்கள்",
+    stat_notices: "படித்த கடிதங்கள்", stat_next: "அடுத்த கடைசி தேதி", stat_reminders: "நினைவூட்டல்கள்",
+    drop_title: "படத்தை இங்கே போடுங்கள் அல்லது தேர்வு செய்யுங்கள்", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB வரை",
+    photo_hint: "நல்ல வெளிச்சத்தில், முழு கடிதமும் தெரியும்படி எடுங்கள்", photo_nokey: "key not set: மாதிரி கடிதம் பயன்படுத்துங்கள்",
+    samples_title: "மாதிரி கடிதங்கள்", samples_tag: "DEMO",
+    guide_title: "அரசு அறிவிப்புகள் வழிகாட்டி", guide_lead: "துறை வாரியான விதிகள், காலக்கெடு மற்றும் உடனடி உதவி எண்கள்", guide_tag: "தமிழ்நாடு",
+    add_this_type: "இந்தக் கடிதத்தை சேர்", call_helpline: "அழைக்க:", emergency_badge: "உடனடி நடவடிக்கை", legal_aid_btn: "இலவச சட்ட உதவி",
+    how_title: "காவல் எப்படி உதவும்", how_1: "கடிதத்தின் படம் அனுப்புங்கள்", how_2: "தொகை, தேதியைப் படித்துச் சொல்லும். நீங்கள் சரிபார்க்கலாம்.", how_3: "என்ன செய்ய வேண்டும் என்று தமிழில் விளக்கும்", how_4: "கடைசி தேதிக்கு முன் அழைத்து நினைவூட்டும்",
+    recent_title: "சமீபத்திய கடிதங்கள்", see_all: "அனைத்தும் →",
+    scan_title: "கடிதத்தைப் படிக்கிறேன்…", scan_note: "இது சில வினாடிகள் ஆகும்.",
+    scan_1: "படத்தைச் சரிசெய்கிறேன்", scan_2: "எழுத்துகளைப் படிக்கிறேன்", scan_3: "தொகையைத் தேடுகிறேன்", scan_4: "கடைசி தேதியைத் தேடுகிறேன்",
+    rb_title: "நான் படித்தது சரியா?", rb_lead: "மதிப்பைத் தொட்டால் கடிதத்தில் அது எங்கே என்று காட்டும். தவறு என்றால் திருத்தலாம்.",
+    speaking: "காவல் பேசுகிறது…", amount_label: "தொகை", date_label: "கடைசி தேதி",
+    amount_warn: "சரியாகப் படிக்க முடியவில்லை. கடிதத்தைப் பார்த்து உறுதி செய்யுங்கள்.", date_warn: "தேதி உறுதியாகத் தெரியவில்லை.",
+    conf_high: "உறுதி அதிகம்", conf_mid: "ஓரளவு உறுதி", conf_low: "உறுதி இல்லை", not_found: "கடிதத்தில் இல்லை",
+    yes_btn: "ஆம், சரி", no_btn: "இல்லை, தவறு",
+    mic_idle: "பேசுங்கள்: ஆம் / இல்லை / தொகை", mic_listen: "கேட்கிறேன்… முடிந்ததும் தட்டுங்கள்", mic_busy: "புரிந்துகொள்கிறேன்…", mic_demo: "பேசுங்கள் (demo)",
+    heard: "நீங்கள் சொன்னது", fix_title: "சரியான விவரம்", fix_amount: "தொகை (₹)", fix_date: "கடைசி தேதி", save_btn: "சேமி",
+    nothing_title: "இதில் கடிதம் தெரியவில்லை", nothing_body: "முழு கடிதமும் தெரியும்படி, நல்ல வெளிச்சத்தில் மீண்டும் எடுங்கள்.", retake: "மீண்டும் எடுங்கள்",
+    ask_officer: "சில விவரங்கள் கடிதத்தில் தெளிவாக இல்லை. அலுவலகத்தில் கேட்டு உறுதி செய்யுங்கள்.",
+    listen: "கேளுங்கள்", next_steps_title: "அடுத்து என்ன செய்யலாம்", disclaimer: "இது சட்ட ஆலோசனை அல்ல. முடிவு உங்களுடையது.",
     human_title: "இதற்கு மனித உதவி தேவை", human_desc: "இது முக்கியமான கடிதம். இலவச உதவி கிடைக்கும் இடங்கள்:",
-    remind_btn: "நினைவூட்டல் அமைக்கவும்",
-    step4: "படி 4 / 4 · காவல்", rem_title: "நான் நினைவூட்டுவேன்", rem_lead: "கடைசி தேதிக்கு 3 நாள் மற்றும் 1 நாள் முன்பு அழைப்பேன்.",
-    rem_empty: "நினைவூட்டல் இல்லை", paid_yes: "ஆம், கட்டிவிட்டேன்", paid_no: "இன்னும் இல்லை",
-    call_mic: "பேசி பதில் சொல்லுங்கள்", help_title: "மனித உதவி",
-    help_note: "Contacts marked VERIFY must be checked by hand before the demo.",
+    late_title: "கடைசி தேதி கடந்துவிட்டது", late_body: "இன்றே அலுவலகத்தை அணுகுங்கள். அபராதம் அல்லது துண்டிப்பு தவிர்க்க உடனே செயல்படுங்கள்.",
+    remind_btn: "நினைவூட்டல் அமைக்கவும்", next_guard_btn: "நினைவூட்டல்களுக்குச் செல்லுங்கள்", days_left: "நாள் உள்ளது", days_left_1: "நாள் உள்ளது", today: "இன்றே கடைசி நாள்", overdue: "நாள் கடந்தது",
+    rem_title: "நான் நினைவூட்டுவேன்", rem_lead: "கடைசி தேதிக்கு 3 நாள் மற்றும் 1 நாள் முன்பு அழைப்பேன். டெமோவுக்கு இப்போதே சோதிக்கலாம்.",
+    rem_d3: "3 நாள் முன்", rem_d1: "1 நாள் முன்", rem_soon: "விரைவில்", test_call: "இப்போதே அழைப்பு (demo)",
+    st_scheduled: "திட்டமிடப்பட்டது", st_delivered: "அழைத்தேன்", st_answered: "பதில் கிடைத்தது",
+    call_incoming: "உள்வரும் அழைப்பு…", call_live: "பேசிக்கொண்டிருக்கிறது", call_sim: "Simulated call · telephony not connected",
+    paid_yes: "ஆம், கட்டிவிட்டேன்", paid_no: "இன்னும் இல்லை", call_mic: "பேசி பதில் சொல்லுங்கள்", call_end: "அழைப்பை முடி",
+    history_title: "என் கடிதங்கள்", history_lead: "காவல் படித்த எல்லா கடிதங்களும்.",
+    confirmed: "சரிபார்த்தது", pending: "சரிபார்க்க வேண்டும்", sample: "மாதிரி",
+    help_title: "மனித உதவி", help_lead: "சில கடிதங்களுக்கு மனிதர் தேவை. இவர்கள் இலவசமாக உதவுவார்கள்.",
+    saved: "சேமித்தேன்", deleted: "நீக்கப்பட்டது", reminder_set: "நினைவூட்டல் அமைத்தேன்", tap_audio: "ஒலியைக் கேட்க திரையில் ஒருமுறை தட்டுங்கள்.",
+    mic_denied: "மைக் அனுமதி இல்லை. பொத்தான்களைப் பயன்படுத்துங்கள்.", not_understood: "புரியவில்லை. மீண்டும் சொல்லுங்கள் அல்லது பொத்தானை அழுத்துங்கள்.",
+    st_ai: "AI படிப்பு", st_voice: "Sarvam குரல்", st_demo: "Demo mode",
+    busy: "AI பிஸியாக உள்ளது. சில வினாடிகள் கழித்து மீண்டும் முயற்சிக்கவும்.",
+    help_note: "இலவச அரசு மற்றும் சட்ட உதவி எண்கள்.",
+    // Empty states
+    history_empty_title: "கடிதங்கள் இன்னும் இல்லை", history_empty_desc: "அரசு கடிதத்தைப் படம் எடுக்கவும் அல்லது மாதிரியை முயற்சிக்கவும்.",
+    rem_empty_title: "நினைவூட்டல்கள் இன்னும் இல்லை", rem_empty_desc: "கடிதத்தைச் சரிபார்த்து நினைவூட்டல் அமைத்தால் அழைப்புகள் வரும்.", rem_empty_action: "கடிதத்தைப் படிக்கவும்",
+    files_empty_title: "கோப்புகள் இன்னும் இல்லை", files_empty_desc: "நீங்கள் பதிவேற்றிய கடிதப் படங்கள் இங்கே தோன்றும்.", upload_file_btn: "கடிதத்தைப் பதிவேற்றவும்",
+    // Confirm modal
+    confirm_title: "உறுதிப்படுத்தவும்",
+    confirm_remove_samples: "எல்லா மாதிரி கடிதங்களையும் வரலாற்றிலிருந்து நீக்கவா?",
+    confirm_delete_completed: "முடிந்த எல்லா கடிதங்களையும் நீக்கவா?",
+    confirm_delete_notice: "இந்தக் கடிதத்தை நீக்கவா?",
+    confirm_delete_rem: "இந்த நினைவூட்டலை நீக்கவா?",
+    confirm_clear_rem: "பதிலளிக்கப்பட்ட நினைவூட்டல்களை நீக்கவா?",
+    confirm_reset_prof: "சுயவிவரத்தை மீட்டமைக்கவா?",
+    // Features
+    ask_title: "காவலிடம் கேளுங்கள்", ask_tag: "குரல் உதவி", ask_lead: "இந்தக் கடிதத்தைப் பற்றி குரல் அல்லது தட்டச்சு மூலம் கேள்வி கேட்கலாம்.",
+    ask_placeholder: "கேள்வி கேளுங்கள்... (எ.கா: எங்கே கட்டுவது?)",
+    ask_disclaimer: "அறிவிப்பில் உள்ள விவரங்களின் அடிப்படையில் மட்டுமே பதிலளிக்கப்படும். சட்ட ஆலோசனை அல்ல.",
+    ask_q1: "எங்கே கட்டுவது?", ask_q2: "கட்டாவிட்டால் என்ன ஆகும்?", ask_q3: "தவணை முறையில் கட்ட முடியுமா?", ask_q4: "எனக்கு யார் உதவுவார்கள்?",
+    ai_tag: "AI பதில்", offline_tag: "காவல் பதில்", you_asked: "உங்கள் கேள்வி:",
+    share_family: "குடும்பத்தினருடன் பகிர்", copy_text: "நகலெடு", copied: "விவரங்கள் நகலெடுக்கப்பட்டது!",
+    add_calendar: "காலெண்டரில் சேர் (.ics)", official_visit: "அதிகாரப்பூர்வ இணையதளத்தில் செலுத்த",
+    visit_website: "இணையதளத்தைப் பார்வையிட",
   },
   en: {
-    nav_home: "New Notice", nav_reminders: "Reminders", nav_family: "Family", soon: "Soon", nav_help: "Human Help",
-    next_rem_label: "Next Reminder", none: "None",
-    step1: "Step 1 / 4 · Notice", home_title: "Upload a photo of your notice", home_lead: "Kaaval will read your letter and explain it in English.",
-    photo_cta: "Take / Choose Photo", photo_hint: "Take in good lighting", photo_sub: "Drag & drop or click · JPG, PNG, PDF",
-    samples_title: "Sample Notices", samples_sub: "Demo samples · no keys needed",
-    step2: "Step 2 / 4 · Read-back", rb_title: "Did I read this right?", speaking: "Kaaval is speaking…",
-    amount_label: "Amount", date_label: "Due Date",
-    amount_warn: "Could not read clearly. Please check the letter and confirm.",
-    date_warn: "Due date is uncertain.",
-    yes_btn: "Yes, correct", no_btn: "No",
-    fix_title: "Correct Details", fix_amount: "Amount (₹)", fix_date: "Due Date", save_btn: "Save",
-    step3: "Step 3 / 4 · Explanation", replay_btn: "Listen again", next_steps_title: "What you can do next",
-    disclaimer: "This is not legal advice. The final decision is yours.",
-    human_title: "Human help is needed", human_desc: "This is an important notice. Free help is available at:",
-    remind_btn: "Set Reminder",
-    step4: "Step 4 / 4 · Guard", rem_title: "I will remind you", rem_lead: "I will call 3 days and 1 day before the due date.",
-    rem_empty: "No reminders yet", paid_yes: "Yes, I paid", paid_no: "Not yet",
-    call_mic: "Reply by voice", help_title: "Human Help",
-    help_note: "Contacts marked VERIFY must be checked by hand before the demo.",
+    nav_home: "Home", nav_history: "My notices", nav_reminders: "Reminders", nav_help: "Human help",
+    nav_settings: "Profile & Settings", nav_privacy: "Privacy Policy",
+    add_manual: "Add manually", remove_samples: "Remove samples", delete_completed: "Delete completed", clear_rem: "Clear answered",
+    manual_title: "Add a notice manually", manual_lead: "Enter details directly without uploading a photo.",
+    manual_type: "Notice type", manual_auth: "Issuing office / Authority", manual_note: "Notes", manual_save: "Save & explain",
+    settings_title: "Profile & Settings", settings_lead: "Manage your profile, reminder notifications, and uploaded file records.",
+    profile_title: "User profile", prof_name: "Name", prof_phone: "Phone number", prof_city: "City / District",
+    prof_notify: "Enable browser notification popups", prof_autospeak: "Auto-play voice readback",
+    prof_elder: "Elder mode (bigger text, slower voice)", voice_speed: "Voice speed",
+    reset_profile: "Reset profile",
+    test_notif: "Test notification", files_title: "Uploaded file records", files_lead: "Photos and PDFs you uploaded to Kaaval.",
+    privacy_title: "Privacy Policy", privacy_lead: "How Kaaval handles your notices and personal information.",
+    save: "Save", cancel: "Cancel", mark_done: "Mark done", mark_undone: "Reopen", delete_btn: "Delete", completed_badge: "Done",
+    notif_due: "Reminder notification", notif_open: "Open", notif_dismiss: "Dismiss",
+    reg_title: "Welcome to Kaaval", reg_lead: "Your guardian for official letters & government notices.",
+    reg_name_opt: "Your name (optional)", reg_city_opt: "City / District (optional)",
+    reg_lang: "Preferred language", reg_btn: "Get started", reg_skip: "Continue as guest",
+    next_rem_label: "Next reminder", none: "None",
+    flow_1: "Notice", flow_2: "Confirm", flow_3: "Explain", flow_4: "Guard",
+    greet_m: "Good morning", greet_a: "Good afternoon", greet_e: "Good evening",
+    home_title: "Got a scary letter? Show it to Kaaval.",
+    home_lead: "Take a photo of the letter. Kaaval reads it, explains what to do in plain words, and calls before the deadline.",
+    photo_cta: "Photograph a notice", try_sample: "Try a sample",
+    stat_notices: "Notices read", stat_next: "Next deadline", stat_reminders: "Reminders",
+    drop_title: "Drop a photo here or tap to choose", drop_sub: "JPG, PNG, HEIC, PDF · up to 15 MB",
+    photo_hint: "Good light, whole letter in frame", photo_nokey: "Key not set: use a sample notice",
+    samples_title: "Sample notices", samples_tag: "DEMO",
+    guide_title: "Official Notices Guide", guide_lead: "Department rules, deadlines, and direct citizen helplines", guide_tag: "Tamil Nadu",
+    add_this_type: "Add this notice", call_helpline: "Call:", emergency_badge: "Action Required", legal_aid_btn: "Free Legal Aid",
+    how_title: "How Kaaval helps", how_1: "Send a photo of the letter", how_2: "It reads the amount and date aloud. You confirm.", how_3: "It explains what to do in simple words", how_4: "It calls you before the deadline",
+    recent_title: "Recent notices", see_all: "All notices →",
+    scan_title: "Reading your notice…", scan_note: "This takes a few seconds.",
+    scan_1: "Straightening the photo", scan_2: "Reading the text", scan_3: "Finding the amount", scan_4: "Finding the due date",
+    rb_title: "Is this correct?", rb_lead: "Tap a value to see where it was found on the letter. Fix anything that looks wrong.",
+    speaking: "Kaaval is speaking…", amount_label: "Amount", date_label: "Due date",
+    amount_warn: "I couldn't read this clearly. Please check the letter and confirm.", date_warn: "The date looks uncertain.",
+    conf_high: "High confidence", conf_mid: "Medium confidence", conf_low: "Low confidence", not_found: "Not on letter",
+    yes_btn: "Yes, correct", no_btn: "No, wrong",
+    mic_idle: "Speak: yes / no / amount", mic_listen: "Listening… tap when done", mic_busy: "Understanding…", mic_demo: "Speak (demo)",
+    heard: "Heard", fix_title: "Correct value", fix_amount: "Amount (₹)", fix_date: "Due date", save_btn: "Save",
+    nothing_title: "I couldn't find a notice here", nothing_body: "Retake the photo in good light with the whole letter visible.", retake: "Retake photo",
+    ask_officer: "Some details are unclear on the letter. Please confirm at the office.",
+    listen: "Listen", next_steps_title: "What you can do next", disclaimer: "This is not legal advice. The decision is yours.",
+    human_title: "This needs a human", human_desc: "This is an important notice. Free help is available here:",
+    late_title: "The deadline has passed", late_body: "Contact the office today. Act now to avoid a penalty or disconnection.",
+    remind_btn: "Set reminders", next_guard_btn: "Go to Reminders", days_left: "days left", days_left_1: "day left", today: "Due today", overdue: "days overdue",
+    rem_title: "I'll remind you", rem_lead: "I'll call 3 days and 1 day before the deadline. For the demo, test a call now.",
+    rem_d3: "3 days before", rem_d1: "1 day before", rem_soon: "soon", test_call: "Test call now",
+    st_scheduled: "Scheduled", st_delivered: "Called", st_answered: "Answered",
+    call_incoming: "Incoming call…", call_live: "Connected", call_sim: "Simulated call · telephony not connected",
+    paid_yes: "Yes, paid", paid_no: "Not yet", call_mic: "Tap to speak your answer", call_end: "End call",
+    history_title: "My notices", history_lead: "Every notice Kaaval has read.",
+    confirmed: "Confirmed", pending: "Needs check", sample: "Sample",
+    help_title: "Human help", help_lead: "Some papers need a person. These services help for free.",
+    saved: "Saved", deleted: "Deleted", reminder_set: "Reminder scheduled", tap_audio: "Tap anywhere to enable audio.",
+    mic_denied: "Microphone access denied. Use the buttons instead.", not_understood: "Didn't catch that. Say it again or tap a button.",
+    st_ai: "AI reading", st_voice: "Sarvam voice", st_demo: "Demo mode",
+    // Empty states
+    history_empty_title: "No notices saved yet", history_empty_desc: "Photograph an official notice or try a sample to see Kaaval in action.",
+    rem_empty_title: "No reminders scheduled", rem_empty_desc: "Confirm a notice and set reminders to get phone call alerts.", rem_empty_action: "Read a notice",
+    files_empty_title: "No uploaded files yet", files_empty_desc: "Photos and PDFs you upload will appear here.", upload_file_btn: "Upload a notice",
+    // Confirm modal
+    confirm_title: "Please confirm",
+    confirm_remove_samples: "Remove all sample notices from your history?",
+    confirm_delete_completed: "Delete all completed notices?",
+    confirm_delete_notice: "Delete this notice?",
+    confirm_delete_rem: "Delete this reminder?",
+    confirm_clear_rem: "Clear all answered reminders?",
+    confirm_reset_prof: "Reset your profile and restart onboarding?",
+    // Features
+    ask_title: "Ask Kaaval", ask_tag: "Voice Q&A", ask_lead: "Ask any question about this notice by voice or typing.",
+    ask_placeholder: "Ask a question... (e.g. Where do I pay?)",
+    ask_disclaimer: "Answers are generated strictly from the notice facts. Not legal advice.",
+    ask_q1: "Where do I pay?", ask_q2: "What if I don't pay?", ask_q3: "Can I pay in instalments?", ask_q4: "Who can help me?",
+    ai_tag: "AI answer", offline_tag: "Kaaval answer", you_asked: "You asked:",
+    share_family: "Share with family", copy_text: "Copy text", copied: "Notice summary copied to clipboard!",
+    add_calendar: "Add to calendar (.ics)", official_visit: "Pay / visit official website",
+    visit_website: "Visit official website",
   },
 };
 
-const state = {
-  lang: localStorage.getItem("kaaval_lang") === "en" ? "en" : "ta",
-  status: null, notice: null, samples: [], photoUrl: null, lastSpeech: "", risk: null,
-  explainOut: null, reminders: null, telephony: false,
+const ERRORS = {
+  ta: {
+    key_not_set: "Gemini key இல்லை. மாதிரி கடிதம் பயன்படுத்தவும்.",
+    bad_key: "Gemini API key தவறானது. .env சரிபார்க்கவும்.",
+    bad_model: "AI மாதிரி கிடைக்கவில்லை. .env-ல் LLM_MODEL சரிபார்க்கவும்.",
+    rate_limit: "AI இலவச வரம்பு முடிந்தது. ஒரு நிமிடம் கழித்து மீண்டும் முயற்சிக்கவும்.",
+    busy: "AI பிஸியாக உள்ளது. சில வினாடிகள் கழித்து மீண்டும் முயற்சிக்கவும்.",
+    bad_image: "படத்தைத் திறக்க முடியவில்லை. JPG அல்லது PNG பயன்படுத்தவும்.",
+  },
+  en: {
+    key_not_set: "Gemini key not set. Use a sample notice.",
+    bad_key: "Gemini rejected the API key. Check .env.",
+    bad_model: "AI model not available. Check LLM_MODEL in .env.",
+    rate_limit: "AI free-tier limit reached. Try again in a minute.",
+    busy: "AI is busy. Try again in a few seconds.",
+    bad_image: "Couldn't open this image. Try a JPG or PNG.",
+  },
 };
-const t = (k) => (I18N[state.lang] || I18N.ta)[k] || k;
 
-// ---------- helpers ----------
-async function api(path, opts = {}) {
-  const res = await fetch(path, opts);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || `Error ${res.status}`);
-  return data;
-}
-const postJSON = (path, body) => api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
-const fmtAmount = (v) => (v == null ? "—" : "₹" + Number(v).toLocaleString("en-IN"));
-function fmtDate(iso) {
-  if (!iso) return "—";
-  const [y, m, d] = iso.split("-").map(Number);
-  const months = state.lang === "en" ? EN_MONTHS : TA_MONTHS;
-  return `${d} ${months[m - 1]} ${y}`;
-}
-function banner(msg, type = "") {
-  const b = $("banner");
-  b.textContent = msg || "";
-  b.hidden = !msg;
-  b.className = "banner" + (type ? " " + type : "");
-}
+function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || (I18N.en && I18N.en[k]) || k; }
+function L(ta, en) { return state.lang === "ta" ? ta : en; }
 
-let DEMO_MSG = "";
-function demoMessage(s) {
-  const missing = [];
-  if (!s.extract) missing.push("photo reading needs GEMINI_API_KEY + LLM_MODEL (use a sample notice)");
-  if (!s.voice) missing.push("Tamil voice uses the browser until SARVAM_API_KEY is set");
-  return missing.length ? "Key not set: " + missing.join("; ") + "." : "";
-}
-function setProgressStep(n) {
-  [1,2,3,4].forEach((i) => {
-    const el = $(`ps${i}`);
-    if (!el) return;
-    el.classList.toggle("active", i === n);
-    el.classList.toggle("done", i < n);
+// ---------------------------------------------------------------- state
+const state = {
+  lang: (() => { try { return localStorage.getItem("kaaval_lang") === "en" ? "en" : "ta"; } catch { return "ta"; } })(),
+  elder: (() => { try { return localStorage.getItem("kaaval_elder") === "true"; } catch { return false; } })(),
+  status: null, samples: [], notice: null, photoUrl: null, explainOut: null, pendingAudio: null,
+  notices: [], reminders: [], lastSpeech: null, screen: "home", profile: null,
+  askChatHistory: [],
+};
+
+// ---------------------------------------------------------------- in-app confirm dialog (A1)
+function showConfirmDialog({ title, desc, confirmText, danger = true, triggerEl = null }) {
+  return new Promise((resolve) => {
+    const overlay = $("confirmOverlay");
+    const titleEl = $("confirmTitle");
+    const descEl = $("confirmDesc");
+    const cancelBtn = $("confirmCancelBtn");
+    const okBtn = $("confirmOkBtn");
+
+    titleEl.textContent = title || t("confirm_title");
+    descEl.textContent = desc || "";
+    okBtn.textContent = confirmText || t("delete_btn");
+    okBtn.className = danger ? "btn danger" : "btn primary";
+
+    overlay.hidden = false;
+    cancelBtn.focus();
+
+    function cleanup() {
+      overlay.hidden = true;
+      document.removeEventListener("keydown", onKeyDown);
+      if (triggerEl && typeof triggerEl.focus === "function") {
+        try { triggerEl.focus(); } catch {}
+      }
+    }
+
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cleanup();
+        resolve(false);
+      } else if (e.key === "Tab") {
+        if (e.shiftKey && document.activeElement === cancelBtn) {
+          e.preventDefault(); okBtn.focus();
+        } else if (!e.shiftKey && document.activeElement === okBtn) {
+          e.preventDefault(); cancelBtn.focus();
+        }
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+
+    cancelBtn.onclick = () => { cleanup(); resolve(false); };
+    okBtn.onclick = () => { cleanup(); resolve(true); };
   });
 }
 
-function show(name) {
-  banner(DEMO_MSG);
-  document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== `screen-${name}`));
-  document.querySelectorAll(".nav").forEach((n) => n.classList.toggle("active",
-    n.dataset.go === name || (n.dataset.go === "home" && ["readback", "explain"].includes(name))));
-  const stepMap = { home: 1, readback: 2, explain: 3, reminders: 4 };
-  setProgressStep(stepMap[name] || 1);
-  window.scrollTo(0, 0);
+// ---------------------------------------------------------------- reusable empty state (A4)
+function renderEmptyState({ iconName, title, desc, actions = [] }) {
+  const wrap = el("div", "empty-state-card");
+  const icCircle = el("div", "empty-icon-circle");
+  icCircle.appendChild(icon(iconName));
+  const tEl = el("h3", "empty-title", title);
+  const dEl = el("p", "empty-desc", desc);
+  wrap.append(icCircle, tEl, dEl);
+  if (Array.isArray(actions) && actions.length) {
+    const actRow = el("div", "empty-actions");
+    actions.forEach((a) => {
+      const btn = el("button", `btn ${a.variant || "primary"}`, a.text);
+      btn.type = "button";
+      btn.onclick = a.onClick;
+      actRow.appendChild(btn);
+    });
+    wrap.appendChild(actRow);
+  }
+  return wrap;
 }
 
-// Speak: server audio (Sarvam) when available, else the browser's own voice.
-let currentAudio = null;
-async function speakText(text) {
-  try { speak(await postJSON("/api/tts", { text, lang: state.lang })); }
-  catch { speak({ text, audio_url: null }); }
+// ---------------------------------------------------------------- helpers
+function fmtAmount(val) {
+  if (val == null || val === "") return "—";
+  const n = Number(val);
+  return isNaN(n) ? String(val) : `₹${n.toLocaleString("en-IN")}`;
 }
-function speak(voice) {
-  if (!voice) return;
-  state.lastSpeech = voice;
-  const dot = document.querySelector(".speaking");
-  if (currentAudio) currentAudio.pause();
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
-  if (voice.audio_url) {
-    currentAudio = new Audio(voice.audio_url);
-    currentAudio.onplay = () => dot && dot.classList.add("on");
-    currentAudio.onended = () => dot && dot.classList.remove("on");
-    currentAudio.play().catch(() => banner(state.lang === "en" ? "Tap anywhere once to allow audio playback." : "ஒலியை இயக்க திரையில் ஒருமுறை தட்டுங்கள்."));
+function parseDate(iso) {
+  if (!iso) return null;
+  const parts = String(iso).split("-").map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+function fmtDate(iso, short = false) {
+  const d = parseDate(iso);
+  if (!d) return "—";
+  const months = state.lang === "ta" ? TA_MONTHS : EN_MONTHS;
+  return short ? `${d.getDate()} ${months[d.getMonth()].slice(0, 3)}` : `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+function daysLeft(iso) {
+  const d = parseDate(iso);
+  if (!d) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((d - today) / (1000 * 60 * 60 * 24));
+}
+function daysText(dl) {
+  if (dl == null) return "—";
+  if (dl < 0) return `${Math.abs(dl)} ${t("overdue")}`;
+  if (dl === 0) return t("today");
+  if (dl === 1) return `1 ${t("days_left_1")}`;
+  return `${dl} ${t("days_left")}`;
+}
+function daysTone(dl) {
+  if (dl == null) return "";
+  if (dl < 0) return "overdue";
+  if (dl <= 3) return "urgent";
+  if (dl <= 7) return "soon";
+  return "";
+}
+
+// ---------------------------------------------------------------- API client
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    let payload;
+    try { payload = await res.json(); } catch { payload = { detail: await res.text() }; }
+    const err = new Error(payload.detail?.message || payload.detail || payload.message || res.statusText);
+    err.status = res.status; err.payload = payload.detail || payload;
+    throw err;
+  }
+  const ct = res.headers.get("content-type") || "";
+  return ct.includes("json") ? res.json() : res.text();
+}
+async function postJSON(path, data) {
+  return api(path, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(data),
+  });
+}
+
+// ---------------------------------------------------------------- toast & notif popup (A6)
+function toast(msg, type = "info") {
+  const box = $("toasts");
+  const tDiv = el("div", `toast ${type}`);
+  tDiv.append(el("span", null, msg));
+  const x = el("button", null, "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "Close");
+  x.onclick = () => tDiv.remove();
+  tDiv.appendChild(x);
+  box.prepend(tDiv);
+  while (box.children.length > 3) {
+    box.lastElementChild.remove();
+  }
+  if (type !== "error") {
+    setTimeout(() => { if (tDiv.parentNode) tDiv.remove(); }, 5000);
+  }
+}
+
+function errorToast(err) {
+  console.error("Kaaval error:", err);
+  const code = err?.payload?.code || err?.code;
+  const map = ERRORS[state.lang] || ERRORS.en;
+  toast((code && map[code]) || err.message || t("busy"), "error");
+}
+
+function showNotificationPopup(notice, onOpen) {
+  const box = $("toasts");
+  const p = el("div", "notif-popup");
+  const head = el("div", "notif-header");
+  head.append(icon("bell"), el("strong", null, t("notif_due")));
+  const x = el("button", "notif-close", "×");
+  x.type = "button";
+  x.setAttribute("aria-label", "Close");
+  x.onclick = () => p.remove();
+  head.appendChild(x);
+
+  const types = TYPE_LABELS[state.lang] || TYPE_LABELS.en;
+  const typeText = types[notice?.notice_type] || types.other;
+  const amtText = fmtAmount(notice?.amount);
+  const dueText = notice?.due_date ? fmtDate(notice.due_date) : "";
+
+  const bodyEl = el("div", "notif-body");
+  bodyEl.textContent = `${typeText} · ${amtText}${dueText ? ` · ${dueText}` : ""}`;
+
+  const acts = el("div", "notif-actions");
+  const openBtn = el("button", "btn saffron", t("notif_open"));
+  openBtn.type = "button";
+  openBtn.onclick = () => { p.remove(); if (onOpen) onOpen(); };
+  const dismissBtn = el("button", "btn outline light", t("notif_dismiss"));
+  dismissBtn.type = "button";
+  dismissBtn.onclick = () => p.remove();
+  acts.append(openBtn, dismissBtn);
+
+  p.append(head, bodyEl, acts);
+  box.prepend(p);
+  while (box.children.length > 3) {
+    box.lastElementChild.remove();
+  }
+}
+
+// ---------------------------------------------------------------- audio / speech
+let currentAudio = null;
+
+function setPlayBtnState(playing) {
+  const btn = $("playBtn");
+  const ic = $("playIc");
+  const prog = $("playProg");
+  if (!btn) return;
+  btn.classList.toggle("playing", !!playing);
+  btn.setAttribute("aria-pressed", playing ? "true" : "false");
+  if (ic) ic.innerHTML = playing
+    ? '<use href="#i-pause"/>'
+    : '<use href="#i-play"/>';
+  if (!playing && prog) prog.style.width = "0%";
+}
+
+function stopSpeech() {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  state.lastSpeech = null;
+  setPlayBtnState(false);
+}
+
+function speakVoiceData(voiceData) {
+  stopSpeech();
+  const pace = Number(localStorage.getItem("kaaval_pace") || (state.elder ? "0.75" : "0.9"));
+  if (voiceData && (voiceData.audio_url || voiceData.url)) {
+    const url = voiceData.audio_url || voiceData.url;
+    const a = new Audio(url);
+    currentAudio = a;
+    a.ontimeupdate = () => {
+      if (a.duration) {
+        const pct = Math.min(100, (a.currentTime / a.duration) * 100);
+        const prog = $("playProg");
+        if (prog) prog.style.width = `${pct}%`;
+      }
+    };
+    a.onplay = () => setPlayBtnState(true);
+    a.onended = () => { currentAudio = null; setPlayBtnState(false); };
+    a.onerror = () => { currentAudio = null; setPlayBtnState(false); };
+    a.play().catch((err) => {
+      // Autoplay blocked by browser policy — user can tap Listen
+      currentAudio = null;
+      setPlayBtnState(false);
+      state.pendingAudio = url;
+    });
     return;
   }
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(voice.text);
-  u.lang = state.lang === "en" ? "en-IN" : "ta-IN"; u.rate = 0.9;
-  u.onstart = () => dot && dot.classList.add("on");
-  u.onend = () => dot && dot.classList.remove("on");
-  speechSynthesis.speak(u);
-}
-
-// Record a few seconds of audio and send it to /api/stt.
-async function listen(button, labelEl, hint) {
-  const old = labelEl.textContent;
-  try {
-    let blob = new Blob([], { type: "audio/webm" });
-    if (navigator.mediaDevices?.getUserMedia) {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream); const chunks = [];
-      rec.ondataavailable = (e) => chunks.push(e.data);
-      const done = new Promise((r) => (rec.onstop = r));
-      button.classList.add("recording"); labelEl.textContent = state.lang === "en" ? "Listening…" : "கேட்கிறேன்…";
-      rec.start(); await new Promise((r) => setTimeout(r, 3000)); rec.stop(); await done;
-      stream.getTracks().forEach((t) => t.stop());
-      blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
-    }
-    const fd = new FormData(); fd.append("audio", blob, "speech.webm");
-    fd.append("lang", state.lang);
-    if (hint) fd.append("hint", hint);
-    return await api("/api/stt", { method: "POST", body: fd });
-  } catch (e) {
-    banner((state.lang === "en" ? "Mic not working. Please use the buttons. (" : "மைக் வேலை செய்யவில்லை. பொத்தானை அழுத்துங்கள். (") + e.message + ")");
-    return null;
-  } finally {
-    button.classList.remove("recording"); labelEl.textContent = old;
+  if (voiceData && voiceData.text) {
+    speakBrowser(voiceData.text, state.lang, pace);
   }
 }
 
-// ---------- 1. upload ----------
-async function loadStatus() {
-  state.status = await api("/api/status");
-  applyStatusText();
-}
-function applyStatusText() {
-  const s = state.status; if (!s) return;
-  DEMO_MSG = demoMessage(s); banner(DEMO_MSG);
-  if (!s.extract) $("photoHint").textContent = state.lang === "en" ? "key not set: use a sample notice" : "key not set: மாதிரி கடிதம் பயன்படுத்துங்கள்";
-  else $("photoHint").textContent = t("photo_hint");
-  $("micLabel").textContent = state.lang === "en"
-    ? (s.voice ? "Speak (Yes / No / Amount)" : "Speak (demo)")
-    : (s.voice ? "பேசிச் சொல்லுங்கள் (ஆம் / இல்லை / தொகை)" : "பேசிச் சொல்லுங்கள் (demo)");
+function speakBrowser(text, lang, pace = 0.9) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "ta" ? "ta-IN" : "en-IN";
+  u.rate = pace <= 0.8 ? 0.8 : 0.95;
+  u.onstart = () => setPlayBtnState(true);
+  u.onend = () => setPlayBtnState(false);
+  u.onerror = () => setPlayBtnState(false);
+  window.speechSynthesis.speak(u);
 }
 
+async function speakText(text, lang = state.lang) {
+  stopSpeech();
+  const pace = Number(localStorage.getItem("kaaval_pace") || (state.elder ? "0.75" : "0.9"));
+  try {
+    const res = await postJSON("/api/tts", { text, lang, pace });
+    speakVoiceData(res);
+  } catch {
+    speakBrowser(text, lang, pace);
+  }
+}
+
+// ---------------------------------------------------------------- navigation
+const FLOW = { readback: 2, explain: 3, reminders: 4, scan: 1 };
+function show(name) {
+  state.screen = name;
+  document.querySelectorAll(".screen").forEach((s) => (s.hidden = s.id !== `screen-${name}`));
+  document.querySelectorAll(".nav").forEach((n) => n.classList.toggle("active",
+    n.dataset.go === name || (n.dataset.go === "home" && ["scan", "readback", "explain"].includes(name))));
+  const step = FLOW[name];
+  const inFlow = step && (name !== "reminders" || state.notice);
+  $("flow").hidden = !inFlow;
+  document.querySelectorAll("#flow li").forEach((li) => {
+    const s = Number(li.dataset.step);
+    li.classList.toggle("active", s === step); li.classList.toggle("done", s < step);
+  });
+  if (name !== "readback" && name !== "explain") stopSpeech();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-go]").forEach((n) => (n.onclick = () => go(n.dataset.go)));
+document.querySelectorAll("#flow li").forEach((li) => {
+  li.onclick = () => {
+    const s = Number(li.dataset.step);
+    if (s === 1) go("home");
+    else if (s === 2 && state.notice) readback(state.notice, false);
+    else if (s === 3 && (state.explainOut || state.notice?.final)) {
+      if (state.explainOut) explainScreen(state.explainOut, false);
+      else reopen(state.notice);
+    }
+    else if (s === 4) go("reminders");
+  };
+});
+async function go(name) {
+  if (name === "history") await loadHistory();
+  if (name === "reminders") await loadReminders();
+  if (name === "help") await loadHelp();
+  if (name === "settings") await loadSettings();
+  if (name === "privacy") renderPrivacy();
+  show(name);
+}
+
+// ---------------------------------------------------------------- elder mode (C4)
+function setElderMode(enabled) {
+  state.elder = !!enabled;
+  try { localStorage.setItem("kaaval_elder", state.elder ? "true" : "false"); } catch {}
+  document.body.classList.toggle("elder", state.elder);
+  if ($("profElder")) $("profElder").checked = state.elder;
+  if ($("regElder")) $("regElder").checked = state.elder;
+}
+
+// ---------------------------------------------------------------- status & home
+async function loadStatus() {
+  try {
+    state.status = await api("/api/status");
+    renderStatus();
+  } catch { /* offline default */ }
+}
+function renderStatus() {
+  const box = $("statusChips");
+  if (!box) return;
+  box.innerHTML = "";
+  const s = state.status || { extract: false, voice: false, demo_mode: true };
+  const add = (label, on) => {
+    const c = el("span", `chip ${on ? "on" : ""}`, label);
+    box.appendChild(c);
+  };
+  add(t("st_ai"), s.extract);
+  add(t("st_voice"), s.voice);
+  if (s.demo_mode) add(t("st_demo"), true);
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? t("greet_m") : h < 17 ? t("greet_a") : t("greet_e");
+}
+
+// ---------------------------------------------------------------- samples (Home screen)
+const SAMPLE_ICON = { tneb_sample: ["doc", ""], tax_sample_misread: ["alert", "warn"], court_sample: ["help", "hi"] };
 function renderSamples() {
-  const box = $("samples"); box.innerHTML = "";
-  state.samples.forEach((s) => {
-    const b = document.createElement("button");
-    b.className = "sample";
-    b.textContent = state.lang === "en" ? (SAMPLE_EN[s.id] || s.label_ta) : s.label_ta;
+  const box = $("samples");
+  if (!box) return;
+  box.innerHTML = "";
+  const list = Array.isArray(state.samples) && state.samples.length ? state.samples : [
+    { id: "tneb_sample", label_ta: "மின் இணைப்பு துண்டிப்பு அறிவிப்பு" },
+    { id: "tax_sample_misread", label_ta: "சொத்து வரி கேட்பு (பிழையான வாசிப்பு)" },
+    { id: "court_sample", label_ta: "நீதிமன்ற அழைப்பாணை" }
+  ];
+  list.forEach((s) => {
+    const b = el("button", "sample"); b.type = "button";
+    const [ic, tone] = SAMPLE_ICON[s.id] || ["doc", ""];
+    const ib = el("span", `s-ic ${tone}`); ib.appendChild(icon(ic));
+    b.append(ib, el("span", null, state.lang === "en" ? (SAMPLE_EN[s.id] || s.label_ta) : s.label_ta), icon("arrow", "ic arrow"));
     b.onclick = () => openSample(s.id);
     box.appendChild(b);
   });
 }
-async function loadSamples() {
-  state.samples = await api("/api/samples");
-  renderSamples();
-}
 
-async function openSample(id) {
-  const fd = new FormData(); fd.append("sample_id", id);
-  state.photoUrl = null;
-  try { readback(await api("/api/notices", { method: "POST", body: fd })); }
-  catch (e) { banner(e.message); }
-}
-
-async function uploadFile(file) {
-  if (!file) return;
-  state.photoUrl = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
-  const fd = new FormData(); fd.append("photo", file);
-  const dz = $("dropZone");
-  dz.classList.add("loading");
-  $("photoHint").textContent = state.lang === "en" ? "Reading your notice…" : "கடிதத்தைப் படிக்கிறேன்…";
-  try {
-    const result = await api("/api/notices", { method: "POST", body: fd });
-    banner(""); // clear any old error
-    readback(result);
-  } catch (e) {
-    banner(e.message, "error");
-    applyStatusText();
-  } finally {
-    dz.classList.remove("loading");
+// ---------------------------------------------------------------- notice guide & directory
+const NOTICE_GUIDES = [
+  {
+    id: "tneb_disconnection",
+    icon: "zap",
+    title_ta: "மின் இணைப்பு (TANGEDCO / TNEB)",
+    title_en: "Electricity (TANGEDCO / TNEB)",
+    auth_ta: "தமிழ்நாடு மின் உற்பத்தி மற்றும் பகிர்மான கழகம்",
+    auth_en: "Tamil Nadu Generation & Distribution Corporation",
+    rule_ta: "கடைசி தேதிக்கு பின் 15 நாட்கள் அவகாசம் வழங்கப்படும். அதன் பிறகு அறிவிப்பின்றி மின் இணைப்பு துண்டிக்கப்படலாம்.",
+    rule_en: "15-day grace period from notice date. Disconnection may occur after deadline; reconnection fee applies.",
+    consequence_ta: "மின் இணைப்பு துண்டிக்கப்படும் மற்றும் மறுஇணைப்புக் கட்டணம் செலுத்த வேண்டும்.",
+    consequence_en: "Power will be cut and reconnection penalty fee will be levied.",
+    helpline: "1912",
+    helpline_label: "TNEB 24x7: 1912"
+  },
+  {
+    id: "property_tax_demand",
+    icon: "home",
+    title_ta: "சொத்து வரி / நகராட்சி வரி",
+    title_en: "Property Tax / GCC Demand",
+    auth_ta: "பெருநகர சென்னை மாநகராட்சி / நகராட்சி நிர்வாகம்",
+    auth_en: "Greater Chennai Corporation / Municipal Administration",
+    rule_ta: "தாமதமாகும் ஒவ்வொரு மாதத்திற்கும் 1% அபராத வட்டி விதிக்கப்படும். தொடர்ந்து கட்டாவிட்டால் சொத்து பறிமுதல் அல்லது குடிநீர் இணைப்பு துண்டிப்பு எச்சரிக்கை வரும்.",
+    rule_en: "1% monthly penalty interest for delayed payments under TN Municipalities Act.",
+    consequence_ta: "மாதாந்திர 1% அபராத வட்டி மற்றும் சட்டப்பூர்வ வசூல் நடவடிக்கை.",
+    consequence_en: "1% monthly penalty interest and statutory recovery notice.",
+    helpline: "1913",
+    helpline_label: "GCC Helpline: 1913"
+  },
+  {
+    id: "court_summons",
+    icon: "shield",
+    title_ta: "நீதிமன்ற அழைப்பாணை (Summons)",
+    title_en: "Court Summons / Legal Notice",
+    auth_ta: "மாவட்ட சிவில் நீதிமன்றம் / நீதித்துறை நடுவர்",
+    auth_en: "District Civil Court / Judicial Magistrate",
+    rule_ta: "குறிப்பிட்ட தேதியில் நேரில் அல்லது வழக்கறிஞர் மூலம் ஆஜராக வேண்டும். தவறினால் ஒருதலைப்பட்ச தீர்ப்பு (Ex-Parte) அல்லது பிடிவாரண்ட் பிறப்பிக்கப்படலாம்.",
+    rule_en: "Mandatory appearance in person or via advocate. Ignoring it leads to ex-parte orders or warrant.",
+    consequence_ta: "ஒருதலைப்பட்ச தீர்ப்பு அல்லது பிடிவாரண்ட் பிறப்பிக்கப்படலாம்.",
+    consequence_en: "Ex-parte decision against you or warrant issuance.",
+    helpline: "15100",
+    helpline_label: "Free Legal Aid: 15100"
+  },
+  {
+    id: "tehsildar_notice",
+    icon: "doc",
+    title_ta: "வட்டாட்சியர் / வருவாய்த்துறை",
+    title_en: "Tahsildar / Revenue Notice",
+    auth_ta: "வட்டார அலுவலகம் / வருவாய்த்துறை",
+    auth_en: "Taluk Office / Revenue Administration",
+    rule_ta: "நில ஆவணங்கள், பட்டா அல்லது ஆக்கிரமிப்பு விசாரணைக்கான அழைப்பு. 7 முதல் 15 நாட்களுக்குள் அசல் ஆவணங்களுடன் ஆஜராக வேண்டும்.",
+    rule_en: "Land records, patta, boundary or encroachment inquiry. Appear with original documents within 7–15 days.",
+    consequence_ta: "பட்டா ரத்து, ஆக்கிரமிப்பு அகற்றம் அல்லது ஆவணப் பதிவு தடை.",
+    consequence_en: "Patta cancellation, eviction proceedings, or registry freeze.",
+    helpline: "1100",
+    helpline_label: "CM Helpline: 1100"
   }
+];
+
+let activeGuideId = "tneb_disconnection";
+function openManualAdd(presetType = null, presetAuth = "") {
+  go("manual");
+  if (presetType && $("manType")) $("manType").value = presetType;
+  if (presetAuth && $("manAuth")) $("manAuth").value = presetAuth;
 }
 
-$("photo").addEventListener("change", (ev) => {
-  const file = ev.target.files[0];
-  ev.target.value = "";
-  uploadFile(file);
-});
+function renderGuide() {
+  const tabs = $("guideTabs");
+  const content = $("guideContent");
+  if (!tabs || !content) return;
+  tabs.innerHTML = "";
+  NOTICE_GUIDES.forEach((g) => {
+    const isAct = g.id === activeGuideId;
+    const b = el("button", `guide-tab-btn ${isAct ? "active" : ""}`);
+    b.type = "button";
+    b.append(icon(g.icon), el("span", null, state.lang === "ta" ? g.title_ta : g.title_en));
+    b.onclick = () => { activeGuideId = g.id; renderGuide(); };
+    tabs.appendChild(b);
+  });
 
-const dropZone = $("dropZone");
-if (dropZone) {
-  ["dragenter", "dragover"].forEach((evt) => dropZone.addEventListener(evt, (e) => {
-    e.preventDefault(); e.stopPropagation();
-    dropZone.classList.add("drag-over");
-  }));
-  ["dragleave", "dragend"].forEach((evt) => dropZone.addEventListener(evt, () => {
-    dropZone.classList.remove("drag-over");
-  }));
-  dropZone.addEventListener("drop", (e) => {
-    e.preventDefault(); e.stopPropagation();
-    dropZone.classList.remove("drag-over");
-    const file = e.dataTransfer?.files?.[0];
-    if (file) uploadFile(file);
+  const active = NOTICE_GUIDES.find((g) => g.id === activeGuideId) || NOTICE_GUIDES[0];
+  content.innerHTML = "";
+
+  const meta = el("div", "guide-meta");
+  meta.append(
+    el("span", "guide-auth", state.lang === "ta" ? active.auth_ta : active.auth_en),
+    el("span", "tag-pill live-pill", active.helpline_label)
+  );
+
+  const rule = el("p", "guide-rule", state.lang === "ta" ? active.rule_ta : active.rule_en);
+  const alert = el("div", "guide-alert", `⚠️ ${state.lang === "ta" ? active.consequence_ta : active.consequence_en}`);
+
+  const acts = el("div", "guide-actions");
+  const addBtn = el("button", "btn primary", t("add_this_type"));
+  addBtn.type = "button";
+  addBtn.onclick = () => openManualAdd(active.id, state.lang === "ta" ? active.auth_ta : active.auth_en);
+
+  const callBtn = el("a", "btn outline", `${t("call_helpline")} ${active.helpline}`);
+  callBtn.href = `tel:${active.helpline}`;
+  acts.append(addBtn, callBtn);
+
+  if (active.id === "court_summons") {
+    const aidBtn = el("button", "btn ghost", t("legal_aid_btn"));
+    aidBtn.type = "button";
+    aidBtn.onclick = () => go("help");
+    acts.append(aidBtn);
+  }
+
+  content.append(meta, rule, alert, acts);
+}
+
+// ---------------------------------------------------------------- refresh home
+async function refreshHome() {
+  const name = state.profile?.name;
+  $("greeting").textContent = name ? `${greeting()}, ${name}` : greeting();
+  try {
+    [state.notices, state.reminders] = await Promise.all([api("/api/notices"), api("/api/reminders")]);
+  } catch { /* offline: keep old */ }
+
+  const noticesList = Array.isArray(state.notices) ? state.notices : [];
+  const remindersList = Array.isArray(state.reminders) ? state.reminders : [];
+
+  const upcoming = noticesList.map((n) => (n.final || {}).due_date || (n.extraction && n.extraction.due_date && n.extraction.due_date.value))
+    .filter((d) => d && daysLeft(d) >= 0).sort()[0];
+  $("statNotices").textContent = noticesList.length;
+  $("statReminders").textContent = remindersList.filter((r) => r.status === "scheduled").length;
+  $("statNext").textContent = upcoming ? fmtDate(upcoming, true) : "—";
+  const nc = $("countNotices"); nc.textContent = noticesList.length; nc.hidden = !noticesList.length;
+  const sched = remindersList.filter((r) => r.status === "scheduled");
+  const rc = $("countReminders"); rc.textContent = sched.length; rc.hidden = !sched.length;
+  const next = sched.sort((a, b) => a.fire_at.localeCompare(b.fire_at))[0];
+  $("nextReminderVal").textContent = next ? new Date(next.fire_at).toLocaleString(state.lang === "en" ? "en-IN" : "ta-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : t("none");
+  const recent = noticesList.slice(0, 3);
+  $("recentWrap").hidden = !recent.length;
+  renderNoticeCards($("recent"), recent);
+}
+
+if ($("heroSample")) $("heroSample").onclick = () => openSample("tax_sample_misread");
+if ($("manualHomeBtn")) $("manualHomeBtn").onclick = () => openManualAdd();
+if ($("manualHistBtn")) $("manualHistBtn").onclick = () => openManualAdd();
+$("orb").onclick = () => {
+  speakText(L("வணக்கம்! நான் காவல். உங்கள் கடிதத்தின் படத்தை அனுப்புங்கள். நான் படித்துச் சொல்கிறேன்.",
+              "Hello! I'm Kaaval. Send me a photo of your letter and I'll read it to you."));
+};
+
+// ---------------------------------------------------------------- notice cards
+function renderNoticeCards(box, list) {
+  box.innerHTML = "";
+  const arr = Array.isArray(list) ? list : [];
+  const isHistory = box.id === "historyGrid";
+
+  if (!arr.length) {
+    if (isHistory) {
+      box.appendChild(renderEmptyState({
+        iconName: "doc",
+        title: t("history_empty_title"),
+        desc: t("history_empty_desc"),
+        actions: [
+          { text: t("photo_cta"), variant: "saffron", onClick: () => $("photo").click() },
+          { text: t("try_sample"), variant: "outline", onClick: () => openSample("tax_sample_misread") }
+        ]
+      }));
+    } else {
+      box.appendChild(el("div", "empty", t("history_empty_title")));
+    }
+    return;
+  }
+
+  arr.forEach((n) => {
+    const ext = n.extraction || {}; const fin = n.final || {};
+    const amount = fin.amount ?? (ext.amount && ext.amount.value);
+    const due = fin.due_date ?? (ext.due_date && ext.due_date.value);
+    const dl = daysLeft(due);
+    const card = el("button", `notice-card ${n.completed ? "completed" : ""} ${(n.risk && n.risk.needs_human) ? "high" : dl != null && dl <= 7 ? "urgent" : ""}`);
+    card.type = "button";
+    const top = el("div", "nc-top");
+    top.append(
+      el("span", null, n.source === "sample" ? t("sample") : n.created_at ? new Date(n.created_at).toLocaleDateString(state.lang === "en" ? "en-IN" : "ta-IN", { day: "numeric", month: "short" }) : ""),
+      el("span", `badge ${n.completed ? "green" : n.final ? "green" : "amber"}`, n.completed ? t("completed_badge") : n.final ? t("confirmed") : t("pending"))
+    );
+    const types = TYPE_LABELS[state.lang] || TYPE_LABELS.en;
+    const row = el("div", "nc-row");
+    row.append(el("span", "nc-amt", fmtAmount(amount)), el("span", `badge ${daysTone(dl) || ""}`, due ? daysText(dl) : "—"));
+    card.append(top, el("div", "nc-title", types[ext.notice_type] || types.other), row, el("span", "muted", due ? fmtDate(due) : ""));
+    card.onclick = () => reopen(n);
+    if (!isHistory) { box.appendChild(card); return; }
+
+    const wrap = el("div", "notice-card-wrap");
+    const acts = el("div", "notice-actions");
+    const doneBtn = el("button", "btn outline small-btn", n.completed ? t("mark_undone") : t("mark_done"));
+    doneBtn.type = "button";
+    doneBtn.onclick = async () => {
+      try {
+        await postJSON(`/api/notices/${n.id}/complete`, { completed: !n.completed });
+        await loadHistory(); await refreshHome();
+      } catch (e) { errorToast(e); }
+    };
+    const delBtn = el("button", "btn outline small-btn", t("delete_btn"));
+    delBtn.type = "button";
+    delBtn.onclick = async (e) => {
+      const ok = await showConfirmDialog({
+        title: t("confirm_title"),
+        desc: t("confirm_delete_notice"),
+        confirmText: t("delete_btn"),
+        triggerEl: e.currentTarget
+      });
+      if (!ok) return;
+      try {
+        await api(`/api/notices/${n.id}`, { method: "DELETE" });
+        toast(t("deleted"), "ok");
+        await loadHistory(); await refreshHome();
+      } catch (err) { errorToast(err); }
+    };
+
+    const shareBtn = el("button", "btn outline small-btn", "");
+    shareBtn.type = "button";
+    shareBtn.append(icon("whatsapp"), el("span", null, t("share_family")));
+    shareBtn.onclick = () => shareNoticeOnWhatsApp(n);
+
+    acts.append(doneBtn, shareBtn, delBtn);
+    if (n.image_url) {
+      const view = el("a", "btn outline small-btn", "File");
+      view.href = n.image_url; view.target = "_blank"; view.rel = "noopener";
+      acts.appendChild(view);
+    }
+    wrap.append(card, acts);
+    box.appendChild(wrap);
   });
 }
 
-// ---------- 2. read-back ----------
+async function loadHistory() {
+  try {
+    state.notices = await api("/api/notices");
+    renderNoticeCards($("historyGrid"), state.notices);
+  } catch (e) { errorToast(e); }
+}
+
+// ---------------------------------------------------------------- upload + scan
+async function openSample(id) {
+  const fd = new FormData(); fd.append("sample_id", id);
+  state.photoUrl = null;
+  try {
+    const res = await api("/api/notices", { method: "POST", body: fd });
+    readback(res);
+  } catch (e) { errorToast(e); }
+}
+
+$("photo").onchange = (e) => {
+  const file = e.target.files[0];
+  if (file) handlePhoto(file);
+};
+const drop = $("dropZone");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("drag-over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("drag-over"); }));
+drop.addEventListener("drop", (e) => {
+  const file = e.dataTransfer.files[0];
+  if (file) handlePhoto(file);
+});
+
+async function handlePhoto(file) {
+  show("scan");
+  state.photoUrl = URL.createObjectURL(file);
+  $("scanPhoto").style.backgroundImage = `url(${state.photoUrl})`;
+  const steps = [ $("scanStep1"), $("scanStep2"), $("scanStep3"), $("scanStep4") ];
+  steps.forEach((s) => (s.className = ""));
+  let stepIdx = 0;
+  steps[0].className = "doing";
+  const timer = setInterval(() => {
+    if (stepIdx < steps.length) {
+      steps[stepIdx].className = "done";
+      stepIdx += 1;
+      if (stepIdx < steps.length) steps[stepIdx].className = "doing";
+    }
+  }, 1200);
+
+  const fd = new FormData(); fd.append("photo", file);
+  try {
+    const res = await api("/api/notices", { method: "POST", body: fd });
+    clearInterval(timer);
+    steps.forEach((s) => (s.className = "done"));
+    setTimeout(() => readback(res), 300);
+  } catch (err) {
+    clearInterval(timer);
+    show("home");
+    errorToast(err);
+  }
+}
+
+// ---------------------------------------------------------------- readback (step 2)
 function renderPaper(n) {
   const p = $("paper"); p.innerHTML = "";
   const ext = n.extraction;
   if (n.lines) {
-    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "SAMPLE NOTICE";
-    p.appendChild(tag);
+    p.appendChild(el("span", "tag", "SAMPLE NOTICE"));
     n.lines.forEach((l) => {
-      const d = document.createElement("div");
-      d.textContent = l.text;
-      if (l.style === "title") d.className = "title";
-      if (l.field) d.className = "hl";
+      const d = el("div", l.style === "title" ? "title" : l.field ? "hl" : "", l.text);
+      if (l.field) d.dataset.field = l.field;
       p.appendChild(d);
     });
     return;
   }
-  if (!state.photoUrl) {
-    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "PDF / DOCUMENT";
-    p.appendChild(tag);
-    [ext.authority, ext.amount?.raw, ext.due_date?.raw, ext.consequence].filter(Boolean).forEach((txt) => {
-      const d = document.createElement("div"); d.textContent = txt; p.appendChild(d);
-    });
-    return;
-  }
-  const wrap = document.createElement("div"); wrap.className = "photo-wrap";
-  const img = document.createElement("img"); img.src = state.photoUrl; img.alt = "உங்கள் கடிதம்";
-  wrap.appendChild(img);
-  ["amount", "due_date"].forEach((f) => {
-    const b = ext[f].bbox; if (!b) return; // [ymin,xmin,ymax,xmax] 0-1000
-    const box = document.createElement("div"); box.className = "box";
-    Object.assign(box.style, { top: b[0] / 10 + "%", left: b[1] / 10 + "%", height: (b[2] - b[0]) / 10 + "%", width: (b[3] - b[1]) / 10 + "%" });
-    wrap.appendChild(box);
-  });
-  p.appendChild(wrap);
+  const imgBox = el("div", "photo-wrap");
+  const img = el("img"); img.src = n.image_url || state.photoUrl || "";
+  img.alt = "Notice photo";
+  const box = el("div", "box"); box.id = "photoBbox"; box.hidden = true;
+  const bLbl = el("b"); box.appendChild(bLbl);
+  imgBox.append(img, box);
+  imgBox.onclick = () => imgBox.classList.toggle("zoom");
+  p.appendChild(imgBox);
 }
 
-function renderReadback(n, shouldSpeak = true) {
-  state.notice = n;
+function highlightField(field, label) {
+  document.querySelectorAll("#paper [data-field]").forEach((elNode) => {
+    elNode.classList.toggle("active", elNode.dataset.field === field);
+    if (elNode.dataset.field === field) elNode.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  const n = state.notice;
+  const bbox = n && n.extraction && n.extraction[field] && n.extraction[field].bbox;
+  const box = $("photoBbox");
+  if (box && bbox && bbox.length === 4) {
+    const [tY, lX, bY, rX] = bbox;
+    box.style.top = `${tY / 10}%`; box.style.left = `${lX / 10}%`;
+    box.style.height = `${(bY - tY) / 10}%`; box.style.width = `${(rX - lX) / 10}%`;
+    box.querySelector("b").textContent = label;
+    box.hidden = false;
+  }
+}
+
+function confTone(score) {
+  if (score == null) return "mid";
+  if (score >= 0.8) return "";
+  if (score >= 0.5) return "mid";
+  return "low";
+}
+
+function readback(n, speakIt = true) {
+  state.notice = n; state.explainOut = null;
   const ext = n.extraction, chk = n.checks;
-  const types = TYPE_LABELS[state.lang] || TYPE_LABELS.ta;
+  const types = TYPE_LABELS[state.lang] || TYPE_LABELS.en;
   $("typePill").textContent = types[ext.notice_type] || types.other;
+  const nothing = chk.flags.includes("nothing_found");
+  $("nothingFound").hidden = !nothing; $("rbBody").hidden = nothing;
   $("rbAmount").textContent = fmtAmount(ext.amount.value);
   $("rbDate").textContent = fmtDate(ext.due_date.value);
-  $("rbAmountWarn").hidden = !(chk.needs_confirm.includes("amount") || chk.flags.includes("amount_implausible"));
-  $("rbDateWarn").hidden = !(chk.needs_confirm.includes("due_date") || chk.flags.includes("date_past"));
-  $("rbConsequence").textContent = chk.ask_officer
-    ? (state.lang === "en" ? "Some details are unclear in the letter. Please verify at the office." : "சில விவரங்கள் கடிதத்தில் தெளிவாக இல்லை. அலுவலகத்தில் கேட்டு உறுதி செய்யுங்கள்.")
-    : "";
-  $("fixForm").hidden = true;
-  $("fixAmount").value = ext.amount.value ?? "";
-  $("fixDate").value = ext.due_date.value ?? "";
-  renderPaper(n);
-  if (!shouldSpeak) return;
-  show("readback");
+  const dl = daysLeft(ext.due_date.value);
+  const days = $("rbDays"); days.textContent = daysText(dl); days.className = `days ${daysTone(dl)}`;
 
-  const parts = [];
-  if (state.lang === "en") {
-    if (ext.amount.value != null) parts.push(`amount ${Number(ext.amount.value).toLocaleString("en-IN")} rupees`);
-    if (ext.due_date.value) parts.push(`due date ${fmtDate(ext.due_date.value)}`);
-    speakText(`I read: ${parts.join(", ")}. Is this correct?`);
-  } else {
-    if (ext.amount.value != null) parts.push(`தொகை ${Number(ext.amount.value).toLocaleString("en-IN")} ரூபாய்`);
-    if (ext.due_date.value) parts.push(`கடைசி தேதி ${fmtDate(ext.due_date.value)}`);
-    speakText(`நான் படித்தது: ${parts.join(", ")}. இது சரியா?`);
+  const setConf = (barId, lblId, f) => {
+    const c = f ? f.confidence : 0.6;
+    const tone = confTone(c);
+    const b = $(barId);
+    if (b) {
+      b.className = tone;
+      b.style.width = `${Math.round((c ?? 0.6) * 100)}%`;
+    }
+    const lbl = $(lblId);
+    if (lbl) {
+      lbl.textContent = c >= 0.8 ? t("conf_high") : c >= 0.5 ? t("conf_mid") : (f && f.value == null) ? t("not_found") : t("conf_low");
+    }
+  };
+  setConf("confAmount", "confAmountTxt", ext.amount);
+  setConf("confDate", "confDateTxt", ext.due_date);
+
+  $("rbAmountWarn").hidden = !chk.needs_confirm.includes("amount");
+  $("rbDateWarn").hidden = !chk.needs_confirm.includes("due_date");
+  renderPaper(n);
+  show("readback");
+  highlightField("amount", t("amount_label"));
+
+  if (speakIt && state.profile?.auto_speak !== false) {
+    const amtSpeak = ext.amount.value != null ? (state.lang === "ta" ? `${fmtAmount(ext.amount.value)} ரூபாய்` : `${fmtAmount(ext.amount.value)}`) : (state.lang === "ta" ? "தொகை தெரியவில்லை" : "amount not found");
+    const dateSpeak = ext.due_date.value ? fmtDate(ext.due_date.value) : (state.lang === "ta" ? "கடைசி தேதி தெரியவில்லை" : "due date not found");
+    const sentence = L(`நான் படித்த தொகை ${amtSpeak}. கடைசி தேதி ${dateSpeak}. இது சரியா?`,
+                       `I read the amount as ${amtSpeak}, due on ${dateSpeak}. Is this correct?`);
+    speakText(sentence);
   }
 }
-function readback(n) { renderReadback(n, true); }
 
-async function confirmValues(amount, due) {
-  try {
-    const out = await postJSON(`/api/notices/${state.notice.id}/confirm`, { amount, due_date: due, lang: state.lang });
-    explainScreen(out);
-  } catch (e) { banner(e.message); }
-}
+if ($("vcAmount")) $("vcAmount").onclick = () => openFix("fixAmount");
+if ($("vcDate")) $("vcDate").onclick = () => openFix("fixDate");
 
 $("yesBtn").onclick = () => {
   const e = state.notice.extraction;
   if (!$("rbAmountWarn").hidden || !$("rbDateWarn").hidden) {
-    $("fixForm").hidden = false; $("fixAmount").focus();
-    speakText(state.lang === "en"
-      ? "This value is uncertain. Please check the letter and enter the correct amount."
-      : "இந்த மதிப்பு உறுதியாகத் தெரியவில்லை. கடிதத்தைப் பார்த்து சரியான தொகையைச் சொல்லுங்கள்.");
+    openFix(!$("rbAmountWarn").hidden ? "fixAmount" : "fixDate");
+    speakText(L("இந்த மதிப்பு உறுதியாகத் தெரியவில்லை. கடிதத்தைப் பார்த்து சரியான தொகையைச் சொல்லுங்கள்.",
+                "I'm not sure about this value. Please check the letter and tell me the correct amount."));
     return;
   }
   confirmValues(e.amount.value, e.due_date.value);
 };
-$("noBtn").onclick = () => { $("fixForm").hidden = false; $("fixAmount").focus(); };
-$("fixForm").onsubmit = (ev) => {
-  ev.preventDefault();
-  const a = $("fixAmount").value; const d = $("fixDate").value;
-  confirmValues(a === "" ? null : Number(a), d || null);
-};
-$("micBtn").onclick = async () => {
-  const r = await listen($("micBtn"), $("micLabel"));
-  if (!r) return;
-  // While the correction form is open, a spoken number fills the amount.
-  if (!$("fixForm").hidden && r.amount != null) {
-    $("fixAmount").value = r.amount;
-    speakText(state.lang === "en"
-      ? `${Number(r.amount).toLocaleString("en-IN")} rupees. Correct? Press Save.`
-      : `${Number(r.amount).toLocaleString("en-IN")} ரூபாய். சரியா? சேமி அழுத்துங்கள்.`);
+$("noBtn").onclick = () => openFix("fixAmount");
+
+function openFix(focusId) {
+  const ext = state.notice.extraction;
+  $("fixAmount").value = ext.amount.value ?? "";
+  $("fixDate").value = ext.due_date.value ?? "";
+  if ($("fixForm")) $("fixForm").hidden = false;
+  if ($("ynRow")) $("ynRow").hidden = true;
+  if (focusId) $(focusId).focus();
+}
+if ($("fixCancel")) {
+  $("fixCancel").onclick = () => {
+    if ($("fixForm")) $("fixForm").hidden = true;
+    if ($("ynRow")) $("ynRow").hidden = false;
+  };
+}
+if ($("fixForm")) {
+  $("fixForm").onsubmit = (e) => {
+    e.preventDefault();
+    if ($("fixForm")) $("fixForm").hidden = true;
+    if ($("ynRow")) $("ynRow").hidden = false;
+    const aRaw = $("fixAmount").value.trim();
+    const amt = aRaw === "" ? null : Number(aRaw.replace(/[^0-9.]/g, ""));
+    const due = $("fixDate").value.trim() || null;
+    confirmValues(amt, due);
+  };
+}
+
+async function confirmValues(amount, due_date) {
+  const n = state.notice;
+  try {
+    const out = await postJSON(`/api/notices/${n.id}/confirm`, {
+      amount, due_date, lang: state.lang,
+    });
+    n.final = { amount, due_date };
+    explainScreen(out, state.profile?.auto_speak !== false);
+    await refreshHome();
+  } catch (err) { errorToast(err); }
+}
+
+// ---------------------------------------------------------------- explain (step 3)
+function explainScreen(out, speakIt = true) {
+  state.explainOut = out;
+  const ex = out.explanation || {}; const n = state.notice;
+  const fin = (n && n.final) || {};
+  const types = TYPE_LABELS[state.lang] || TYPE_LABELS.en;
+  $("exTitle").textContent = ex.title || ex.title_ta || "";
+  $("exSubtitle").textContent = ex.amount_text ? `${ex.amount_text} · ${ex.due_text || ""}` : "";
+  const auth = (n && n.extraction && n.extraction.authority) || "";
+  $("exPill").textContent = auth; $("exPill").hidden = !auth;
+  $("exSummary").textContent = ex.summary || ex.summary_ta || "";
+
+  // checklist
+  const key = `kaaval_ck_${n?.id}`; let done = [];
+  try { done = JSON.parse(localStorage.getItem(key) || "[]"); } catch {}
+  const ul = $("exSteps"); ul.innerHTML = "";
+  const stepsList = Array.isArray(ex.next_steps) ? ex.next_steps : (Array.isArray(ex.next_steps_ta) ? ex.next_steps_ta : []);
+  stepsList.forEach((s, i) => {
+    const li = el("li", done.includes(i) ? "done" : ""); li.tabIndex = 0; li.setAttribute("role", "checkbox");
+    li.setAttribute("aria-checked", done.includes(i));
+    const ck = el("span", "box-ck"); ck.appendChild(icon("check"));
+    li.append(ck, el("span", null, s));
+    const toggle = () => {
+      li.classList.toggle("done"); const on = li.classList.contains("done"); li.setAttribute("aria-checked", on);
+      done = on ? [...done, i] : done.filter((x) => x !== i);
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch {}
+    };
+    li.onclick = toggle;
+    li.onkeydown = (e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } };
+    ul.appendChild(li);
+  });
+
+  const due = fin.due_date ?? (n && n.extraction && n.extraction.due_date && n.extraction.due_date.value);
+  const amount = fin.amount ?? (n && n.extraction && n.extraction.amount && n.extraction.amount.value);
+  const dl = daysLeft(due);
+  $("exDue").textContent = fmtDate(due); $("exAmount").textContent = fmtAmount(amount);
+  $("lateCard").hidden = dl == null || dl >= 0;
+  renderCountdownRing(dl);
+
+  // Human help contacts (high risk)
+  const riskData = out.risk || (n && n.risk) || {};
+  const hCard = $("humanCard");
+  const contacts = Array.isArray(riskData.contacts) ? riskData.contacts : [];
+  if (riskData.needs_human && contacts.length) {
+    hCard.hidden = false;
+    const cBox = $("contacts"); cBox.innerHTML = "";
+    contacts.forEach((c) => {
+      const card = el("div", "contact");
+      const name = state.lang === "ta" ? c.name_ta : c.name_en;
+      card.append(el("strong", null, name), el("span", "muted", c.what));
+      if (c.verified && c.phone) {
+        const b = el("a", "btn saffron small-btn", `${t("call_helpline")} ${c.phone}`);
+        b.href = `tel:${c.phone}`;
+        card.appendChild(b);
+      } else if (c.url) {
+        const b = el("a", "btn outline small-btn", t("visit_website"));
+        b.href = c.url; b.target = "_blank"; b.rel = "noopener";
+        card.appendChild(b);
+      }
+      cBox.appendChild(card);
+    });
+  } else { hCard.hidden = true; }
+
+  // Official pay / visit link (C6)
+  const offUrl = ex.official_url;
+  const offBtn = $("exOfficialLink");
+  if (offBtn) {
+    if (offUrl) {
+      offBtn.href = offUrl;
+      offBtn.hidden = false;
+    } else {
+      offBtn.hidden = true;
+    }
+  }
+
+  // Setup Ask Kaaval Q&A card (C1)
+  setupAskKaaval(n);
+
+  // Remind button visibility
+  const remBtn = $("remindBtn");
+  const nextGuard = $("nextGuardBtn");
+  if (dl != null && dl < 0) {
+    remBtn.hidden = true; nextGuard.hidden = false;
+    nextGuard.onclick = () => go("reminders");
+  } else {
+    remBtn.hidden = false; nextGuard.hidden = true;
+  }
+
+  show("explain");
+
+  if (speakIt && out.voice) speakVoiceData(out.voice);
+}
+
+function renderCountdownRing(dl) {
+  const num = $("ringNum"), lbl = $("ringLbl"), fg = $("ringFg");
+  if (!fg) return;
+  const circ = 2 * Math.PI * 52;
+  fg.style.strokeDasharray = `${circ} ${circ}`;
+  if (dl == null) {
+    if (num) num.textContent = "—";
+    if (lbl) lbl.textContent = "";
+    fg.style.strokeDashoffset = "0";
+    fg.setAttribute("class", "ring-fg");
     return;
   }
-  if (r.yes_no === "yes") $("yesBtn").click();
-  else if (r.yes_no === "no") $("noBtn").click();
-  else if (r.amount != null) { $("fixForm").hidden = false; $("fixAmount").value = r.amount; }
-  else banner(r.text
-    ? (state.lang === "en" ? `Did not understand: “${r.text}”. Please try again.` : `புரியவில்லை: “${r.text}”. மீண்டும் சொல்லுங்கள்.`)
-    : (state.lang === "en" ? "Could not hear voice. Please speak again." : "குரல் கேட்கவில்லை. மீண்டும் பேசுங்கள்."));
+  if (dl < 0) {
+    if (num) num.textContent = Math.abs(dl);
+    if (lbl) lbl.textContent = t("overdue");
+    fg.style.strokeDashoffset = "0";
+    fg.setAttribute("class", "ring-fg red");
+    return;
+  }
+  if (num) num.textContent = dl;
+  if (lbl) lbl.textContent = dl === 1 ? t("days_left_1") : t("days_left");
+  const frac = Math.max(0, Math.min(1, dl / 30));
+  fg.style.strokeDashoffset = `${circ * (1 - frac)}`;
+  fg.setAttribute("class", `ring-fg ${daysTone(dl)}`);
+}
+
+$("playBtn").onclick = async () => {
+  if (currentAudio && !currentAudio.paused) { stopSpeech(); return; }
+  const voice = state.explainOut?.voice;
+  const ex = state.explainOut?.explanation;
+  const text = state.lang === "ta" ? (ex?.summary_ta || ex?.summary) : (ex?.summary || ex?.summary_ta);
+
+  // If pre-synthesized audio URL exists, play immediately in user click:
+  const audioUrl = state.pendingAudio || (voice && (voice.audio_url || voice.url));
+  if (audioUrl) {
+    state.pendingAudio = null;
+    const a = new Audio(audioUrl);
+    currentAudio = a;
+    a.ontimeupdate = () => {
+      if (a.duration) {
+        const pct = Math.min(100, (a.currentTime / a.duration) * 100);
+        const prog = $("playProg");
+        if (prog) prog.style.width = `${pct}%`;
+      }
+    };
+    a.onplay = () => setPlayBtnState(true);
+    a.onended = () => { currentAudio = null; setPlayBtnState(false); };
+    a.onerror = () => {
+      currentAudio = null;
+      setPlayBtnState(false);
+      if (text) speakBrowser(text, state.lang);
+    };
+    try {
+      await a.play();
+      return;
+    } catch (e) {
+      console.warn("Direct audio play failed, falling back to speech synthesis:", e);
+      if (text) speakBrowser(text, state.lang);
+      return;
+    }
+  }
+
+  // Otherwise synthesize and play
+  if (text) {
+    await speakText(text, state.lang);
+  }
 };
 
-// ---------- 3. explain ----------
-function explainScreen(out, shouldSpeak = true) {
-  state.explainOut = out;
-  const ex = out.explanation;
-  state.risk = out.risk;
-  $("exTitle").textContent = ex.title || ex.title_ta;
-  $("exSummary").textContent = ex.summary || ex.summary_ta;
-  $("exSteps").innerHTML = "";
-  (ex.next_steps || ex.next_steps_ta).forEach((s) => { const li = document.createElement("li"); li.textContent = s; $("exSteps").appendChild(li); });
-  $("humanCard").hidden = !out.risk.needs_human;
-  fillContacts($("contacts"), out.risk.contacts);
-  if (shouldSpeak) {
-    show("explain");
-    speak(out.voice);
+// WhatsApp share & Calendar export (C2, C3)
+function formatNoticeShareText(notice) {
+  const ext = notice.extraction || {};
+  const fin = notice.final || {};
+  const types = TYPE_LABELS[state.lang] || TYPE_LABELS.en;
+  const typeText = types[ext.notice_type] || types.other;
+  const amount = fmtAmount(fin.amount ?? (ext.amount && ext.amount.value));
+  const due = fmtDate(fin.due_date ?? (ext.due_date && ext.due_date.value));
+
+  if (state.lang === "ta") {
+    return `காவல்: ${typeText}. தொகை ${amount}. கடைசி தேதி ${due}. 3 நாள் முன் நினைவூட்டல் அமைக்கப்பட்டுள்ளது.`;
+  }
+  return `Kaaval: ${typeText}. Amount ${amount}. Due date ${due}. Reminder set for 3 days before.`;
+}
+
+function shareNoticeOnWhatsApp(notice) {
+  const msg = formatNoticeShareText(notice);
+  const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function copyNoticeText(notice) {
+  const msg = formatNoticeShareText(notice);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => toast(t("copied"), "ok")).catch(() => {});
+  } else {
+    toast(t("copied"), "ok");
   }
 }
-function fillContacts(ul, contacts) {
-  ul.innerHTML = "";
-  (contacts || []).forEach((c) => {
-    const li = document.createElement("li");
-    const name = state.lang === "en" ? (c.name_en || c.name_ta) : c.name_ta;
-    li.textContent = `${name}: ${c.what}. ${c.contact}`;
+
+function downloadCalendar(noticeId) {
+  if (!noticeId) return;
+  window.location.href = `/api/notices/${noticeId}/calendar.ics`;
+}
+
+if ($("exShareBtn")) $("exShareBtn").onclick = () => state.notice && shareNoticeOnWhatsApp(state.notice);
+if ($("exCopyBtn")) $("exCopyBtn").onclick = () => state.notice && copyNoticeText(state.notice);
+if ($("exCalendarBtn")) $("exCalendarBtn").onclick = () => state.notice && downloadCalendar(state.notice.id);
+if ($("remCalendarBtn")) $("remCalendarBtn").onclick = () => {
+  const n = state.notices && state.notices[0];
+  if (n) downloadCalendar(n.id);
+  else toast(t("none"), "info");
+};
+
+// ---------------------------------------------------------------- Ask Kaaval (C1)
+function setupAskKaaval(notice) {
+  const chipsBox = $("askChips");
+  const chatBox = $("askChat");
+  chipsBox.innerHTML = "";
+  chatBox.innerHTML = "";
+  state.askChatHistory = [];
+
+  const questions = [t("ask_q1"), t("ask_q2"), t("ask_q3"), t("ask_q4")];
+  questions.forEach((q) => {
+    const btn = el("button", "suggested-chip", q);
+    btn.type = "button";
+    btn.onclick = () => {
+      $("askInput").value = q;
+      handleAskQuestion(q);
+    };
+    chipsBox.appendChild(btn);
+  });
+
+  $("askInput").placeholder = t("ask_placeholder");
+}
+
+async function handleAskQuestion(q) {
+  const n = state.notice;
+  if (!n) return;
+  const question = (q || $("askInput").value || "").trim();
+  if (!question) return;
+
+  const chatBox = $("askChat");
+  const userBubble = el("div", "chat-bubble user", question);
+  chatBox.appendChild(userBubble);
+  $("askInput").value = "";
+
+  const sendBtn = $("askSendBtn");
+  sendBtn.disabled = true;
+  const loadingBubble = el("div", "chat-bubble assistant", "...");
+  chatBox.appendChild(loadingBubble);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  const pace = Number(localStorage.getItem("kaaval_pace") || (state.elder ? "0.75" : "0.9"));
+  try {
+    const res = await postJSON(`/api/notices/${n.id}/ask`, {
+      question,
+      lang: state.lang,
+      pace,
+    });
+    loadingBubble.innerHTML = "";
+    loadingBubble.append(
+      el("span", null, res.answer),
+      el("div", "bubble-meta", "")
+    );
+    const meta = loadingBubble.querySelector(".bubble-meta");
+    meta.append(
+      el("span", "bubble-tag", res.source === "ai" ? t("ai_tag") : t("offline_tag")),
+      el("small", "muted", "Not legal advice")
+    );
+
+    // Speak response
+    if (res.voice) speakVoiceData(res.voice);
+  } catch (err) {
+    loadingBubble.textContent = err.message || t("busy");
+  } finally {
+    sendBtn.disabled = false;
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+}
+
+$("askForm").onsubmit = (e) => {
+  e.preventDefault();
+  handleAskQuestion();
+};
+
+$("askMicBtn").onclick = () => {
+  if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
+    toast(t("mic_denied"), "info"); return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  rec.lang = state.lang === "ta" ? "ta-IN" : "en-IN";
+  $("askMicBtn").classList.add("doing");
+  rec.onresult = (e) => {
+    $("askMicBtn").classList.remove("doing");
+    const text = e.results[0][0].transcript;
+    if (text) {
+      $("askInput").value = text;
+      handleAskQuestion(text);
+    }
+  };
+  rec.onerror = () => $("askMicBtn").classList.remove("doing");
+  rec.onend = () => $("askMicBtn").classList.remove("doing");
+  rec.start();
+};
+
+// ---------------------------------------------------------------- reminders (step 4)
+$("remindBtn").onclick = async () => {
+  const n = state.notice;
+  try {
+    await postJSON(`/api/notices/${n.id}/remind`, {});
+    toast(t("reminder_set"), "ok");
+    await loadReminders();
+    show("reminders");
+  } catch (err) { errorToast(err); }
+};
+
+async function loadReminders() {
+  try {
+    state.reminders = await api("/api/reminders");
+    renderReminders();
+  } catch (e) { errorToast(e); }
+}
+
+function renderReminders() {
+  const ul = $("reminderList"); ul.innerHTML = "";
+  const arr = Array.isArray(state.reminders) ? state.reminders : [];
+  if (!arr.length) {
+    ul.appendChild(renderEmptyState({
+      iconName: "bell",
+      title: t("rem_empty_title"),
+      desc: t("rem_empty_desc"),
+      actions: [{ text: t("rem_empty_action"), variant: "primary", onClick: () => go("home") }]
+    }));
+    return;
+  }
+
+  arr.forEach((r) => {
+    const li = el("li", r.status);
+    const top = el("div", "rem-top");
+    top.append(el("strong", null, r.label), el("span", `badge ${r.status === "scheduled" ? "amber" : "green"}`, t(`st_${r.status}`)));
+    const when = el("div", "rem-when", fmtDate(r.fire_at.split("T")[0]));
+    const actions = el("div", "btn-row wrap");
+    const b = el("button", "btn outline"); b.type = "button";
+    b.append(icon("phone"), el("span", null, t("test_call")));
+    b.onclick = () => openCall(r.id);
+    const del = el("button", "btn outline small-btn"); del.type = "button";
+    del.append(icon("trash")); del.setAttribute("aria-label", t("delete_btn"));
+    del.onclick = async (e) => {
+      const ok = await showConfirmDialog({
+        title: t("confirm_title"),
+        desc: t("confirm_delete_rem"),
+        confirmText: t("delete_btn"),
+        triggerEl: e.currentTarget
+      });
+      if (!ok) return;
+      try {
+        await api(`/api/reminders/${r.id}`, { method: "DELETE" });
+        toast(t("deleted"), "ok");
+        await loadReminders();
+      } catch (err) { errorToast(err); }
+    };
+    actions.append(b, del);
+    li.append(top, when, actions);
     ul.appendChild(li);
   });
 }
-$("replayBtn").onclick = () => speak(state.lastSpeech);
 
-// ---------- 4. reminders ----------
-$("remindBtn").onclick = async () => {
+// ---------------------------------------------------------------- call simulation
+let callRid = null;
+let callAudio = null;
+function stopCallAudio() {
+  if (callAudio) { callAudio.pause(); callAudio = null; }
+  stopSpeech();
+}
+
+async function playScriptVoice(script) {
+  stopCallAudio();
   try {
-    const out = await postJSON(`/api/notices/${state.notice.id}/remind`);
-    renderReminders(out.reminders, out.telephony);
-    show("reminders");
-  } catch (e) { banner(e.message); }
+    const res = await postJSON("/api/tts", { text: script, lang: state.lang });
+    if (res.audio_url || res.url) {
+      callAudio = new Audio(res.audio_url || res.url);
+      callAudio.play().catch(() => speakBrowser(script, state.lang));
+    } else {
+      speakBrowser(script, state.lang);
+    }
+  } catch {
+    speakBrowser(script, state.lang);
+  }
+}
+
+function openCall(rid) {
+  callRid = rid;
+  const ov = $("callOverlay"); ov.hidden = false;
+  ov.querySelector(".call-phone").classList.remove("live");
+  $("callChannel").textContent = t("call_sim");
+  $("callStatus").textContent = t("call_incoming");
+  $("callScript").hidden = true; $("callAnswer").hidden = true;
+  $("callRinging").hidden = false; $("callEnd").hidden = true;
+  speakText(t("call_incoming"));
+}
+
+$("callDecline").onclick = () => { stopCallAudio(); $("callOverlay").hidden = true; };
+$("callEnd").onclick = () => { stopCallAudio(); $("callOverlay").hidden = true; };
+
+$("callAccept").onclick = async () => {
+  $("callRinging").hidden = true; $("callEnd").hidden = false;
+  $("callStatus").textContent = t("call_live");
+  $("callOverlay").querySelector(".call-phone").classList.add("live");
+  try {
+    const res = await postJSON(`/api/reminders/${callRid}/fire`, {});
+    const s = $("callScript"); s.textContent = `"${res.script}"`; s.hidden = false;
+    $("callAnswer").hidden = false;
+    await playScriptVoice(res.script);
+  } catch (err) { errorToast(err); }
 };
 
-function renderReminders(list, telephony) {
-  state.reminders = list; state.telephony = telephony;
-  const ul = $("reminderList"); ul.innerHTML = "";
-  if (!list.length) {
-    ul.innerHTML = `<li class="muted">${state.lang === "en" ? "Due date is too close. No reminder needed." : "கடைசி தேதி மிக அருகில். நினைவூட்டல் தேவையில்லை."}</li>`;
-    return;
-  }
-  const locale = state.lang === "en" ? "en-IN" : "ta-IN";
-  list.forEach((r) => {
-    const li = document.createElement("li");
-    const when = new Date(r.fire_at).toLocaleString(locale, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-    const lbl = state.lang === "en"
-      ? (r.label === "day_minus_3" ? "3 days before" : "1 day before")
-      : (r.label === "day_minus_3" ? "3 நாள் முன்" : "1 நாள் முன்");
-    li.innerHTML = `<span><strong>${lbl}</strong><br><span class="muted">${when} · ${r.status}</span></span>`;
-    const b = document.createElement("button");
-    b.className = "btn outline"; b.textContent = state.lang === "en" ? "Test now (demo)" : "இப்போதே சோதிக்க (demo)";
-    b.onclick = () => fireReminder(r.id);
-    li.appendChild(b); ul.appendChild(li);
+document.querySelectorAll("[data-answer]").forEach((b) => {
+  b.onclick = async () => {
+    const ans = b.dataset.answer;
+    try {
+      const res = await postJSON(`/api/reminders/${callRid}/answer`, { answer: ans, lang: state.lang });
+      const r = $("callReply"); r.textContent = res.reply; r.hidden = false;
+      await playScriptVoice(res.reply);
+      await loadReminders();
+    } catch (err) { errorToast(err); }
+  };
+});
+
+// ---------------------------------------------------------------- human help (A5)
+async function loadHelp() {
+  try {
+    const contacts = await api("/api/handoff");
+    const box = $("helpList");
+    if (!box) return;
+    box.innerHTML = "";
+    box.className = "help-grid";
+
+    (Array.isArray(contacts) ? contacts : []).forEach((c) => {
+      const card = el("div", "help-card");
+      const name = state.lang === "ta" ? c.name_ta : c.name_en;
+      const head = el("h3", null, name);
+      const desc = el("p", null, c.what);
+      const act = el("div", "help-action");
+
+      if (c.verified && c.phone) {
+        const btn = el("a", "btn saffron", `${t("call_helpline")} ${c.phone}`);
+        btn.href = `tel:${c.phone}`;
+        act.appendChild(btn);
+      } else if (c.url) {
+        const btn = el("a", "btn outline", t("visit_website"));
+        btn.href = c.url; btn.target = "_blank"; btn.rel = "noopener";
+        act.appendChild(btn);
+      }
+      card.append(head, desc, act);
+      box.appendChild(card);
+    });
+  } catch (e) { errorToast(e); }
+}
+
+// ---------------------------------------------------------------- manual notice add
+$("manualForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const payload = {
+      notice_type: $("manType").value,
+      authority: $("manAuth").value.trim() || undefined,
+      amount: $("manAmount").value ? Number($("manAmount").value) : undefined,
+      due_date: $("manDate").value || undefined,
+      consequence: $("manNote").value.trim() || undefined,
+      lang: state.lang,
+    };
+    const n = await postJSON("/api/notices/manual", payload);
+    const out = await postJSON(`/api/notices/${n.id}/confirm`, {
+      amount: payload.amount,
+      due_date: payload.due_date,
+      lang: state.lang,
+    });
+    n.final = { amount: payload.amount, due_date: payload.due_date };
+    state.notice = n;
+    explainScreen(out, state.profile?.auto_speak !== false);
+    await refreshHome();
+  } catch (err) { errorToast(err); }
+};
+
+// ---------------------------------------------------------------- bulk actions & confirm modal (A1)
+$("clearSamplesBtn").onclick = async (e) => {
+  const ok = await showConfirmDialog({
+    title: t("confirm_title"),
+    desc: t("confirm_remove_samples"),
+    confirmText: t("delete_btn"),
+    triggerEl: e.currentTarget
   });
-  const first = list.find((r) => r.status === "scheduled");
-  if (first) {
-    const dStr = new Date(first.fire_at).toLocaleDateString(locale, { day: "numeric", month: "long" });
-    $("nextReminderVal").textContent = dStr + (state.lang === "en" ? " · Call" : " · அழைப்பு");
-  }
-}
-
-async function fireReminder(id) {
-  const out = await postJSON(`/api/reminders/${id}/fire`, { lang: state.lang });
-  $("callCard").hidden = false; $("callCard").dataset.rid = id;
-  $("callChannel").textContent = out.channel === "call"
-    ? (state.lang === "en" ? "Phone call" : "தொலைபேசி அழைப்பு")
-    : (state.lang === "en" ? "Call (simulated: telephony key not set)" : "அழைப்பு (simulated: telephony key not set)");
-  $("callScript").textContent = out.script;
-  $("callReply").hidden = true;
-  speak(out.voice);
-}
-async function answerCall(text) {
-  const out = await postJSON(`/api/reminders/${$("callCard").dataset.rid}/answer`, { text, lang: state.lang });
-  $("callReply").textContent = `“${text}” → ${out.reply || out.reply_ta}`; $("callReply").hidden = false;
-  speak(out.voice);
-}
-document.querySelectorAll("[data-answer]").forEach((b) => (b.onclick = () => answerCall(b.dataset.answer)));
-$("callMic").onclick = async () => {
-  const r = await listen($("callMic"), $("callMicLabel"));
-  if (r && r.text) answerCall(r.text);
-  else if (r) banner(state.lang === "en" ? "Could not hear voice. Please speak again." : "குரல் கேட்கவில்லை. மீண்டும் பேசுங்கள்.");
+  if (!ok) return;
+  try {
+    await api("/api/notices?scope=samples", { method: "DELETE" });
+    toast(t("deleted"), "ok");
+    await loadHistory(); await refreshHome();
+  } catch (err) { errorToast(err); }
 };
 
-// ---------- language switcher ----------
+$("clearDoneBtn").onclick = async (e) => {
+  const ok = await showConfirmDialog({
+    title: t("confirm_title"),
+    desc: t("confirm_delete_completed"),
+    confirmText: t("delete_btn"),
+    triggerEl: e.currentTarget
+  });
+  if (!ok) return;
+  try {
+    await api("/api/notices?scope=completed", { method: "DELETE" });
+    toast(t("deleted"), "ok");
+    await loadHistory(); await refreshHome();
+  } catch (err) { errorToast(err); }
+};
+
+$("clearRemBtn").onclick = async (e) => {
+  const ok = await showConfirmDialog({
+    title: t("confirm_title"),
+    desc: t("confirm_clear_rem"),
+    confirmText: t("delete_btn"),
+    triggerEl: e.currentTarget
+  });
+  if (!ok) return;
+  try {
+    await api("/api/reminders?scope=answered", { method: "DELETE" });
+    toast(t("deleted"), "ok");
+    await loadReminders();
+  } catch (err) { errorToast(err); }
+};
+
+// ---------------------------------------------------------------- settings & files (A7)
+async function loadSettings() {
+  try {
+    const [prof, notices] = await Promise.all([api("/api/profile"), api("/api/notices")]);
+    state.profile = prof;
+    $("profName").value = prof.name || "";
+    $("profPhone").value = prof.phone || "";
+    $("profCity").value = prof.city || "";
+    $("profNotify").checked = prof.notify_browser !== false;
+    $("profAutoSpeak").checked = prof.auto_speak !== false;
+    if ($("profElder")) $("profElder").checked = !!prof.elder;
+    if ($("profPace")) $("profPace").value = String(prof.pace || (prof.elder ? "0.75" : "0.9"));
+
+    const fl = $("filesList"); fl.innerHTML = "";
+    const uploaded = (Array.isArray(notices) ? notices : []).filter((n) => n.image_url);
+    if (!uploaded.length) {
+      fl.appendChild(renderEmptyState({
+        iconName: "upload",
+        title: t("files_empty_title"),
+        desc: t("files_empty_desc"),
+        actions: [{ text: t("upload_file_btn"), variant: "outline", onClick: () => $("photo").click() }]
+      }));
+    } else {
+      uploaded.forEach((n) => {
+        const row = el("div", "file-row");
+        const info = el("div", "file-info");
+        const isImg = n.image_url.endsWith(".jpg") || n.image_url.endsWith(".jpeg") || n.image_url.endsWith(".png");
+
+        if (isImg) {
+          const thumb = el("img", "file-thumb");
+          thumb.src = n.image_url; thumb.alt = "Thumbnail";
+          info.appendChild(thumb);
+        } else {
+          const iconThumb = el("div", "file-icon-thumb");
+          iconThumb.appendChild(icon("doc"));
+          info.appendChild(iconThumb);
+        }
+
+        const kb = n.file_size ? `${Math.max(1, Math.round(n.file_size / 1024))} KB` : "";
+        const types = TYPE_LABELS[state.lang] || TYPE_LABELS.en;
+        const meta = el("div", "file-meta");
+        meta.append(
+          el("strong", null, `${types[n.extraction?.notice_type] || types.other}`),
+          el("small", null, `${kb} · ${n.created_at ? fmtDate(n.created_at.split("T")[0]) : ""}`)
+        );
+        info.appendChild(meta);
+
+        const acts = el("div", "btn-row");
+        const link = el("a", "btn outline small-btn", "View");
+        link.href = n.image_url; link.target = "_blank"; link.rel = "noopener";
+        const del = el("button", "btn outline small-btn", t("delete_btn"));
+        del.type = "button";
+        del.onclick = async (e) => {
+          const ok = await showConfirmDialog({
+            title: t("confirm_title"),
+            desc: t("confirm_delete_notice"),
+            confirmText: t("delete_btn"),
+            triggerEl: e.currentTarget
+          });
+          if (!ok) return;
+          try {
+            await api(`/api/notices/${n.id}`, { method: "DELETE" });
+            toast(t("deleted"), "ok");
+            await loadSettings(); await refreshHome();
+          } catch (err) { errorToast(err); }
+        };
+        acts.append(link, del);
+        row.append(info, acts);
+        fl.appendChild(row);
+      });
+    }
+  } catch (e) { errorToast(e); }
+}
+
+$("profileForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const elderVal = $("profElder") ? $("profElder").checked : state.elder;
+    const paceVal = $("profPace") ? Number($("profPace").value) : (elderVal ? 0.75 : 0.9);
+    setElderMode(elderVal);
+    try { localStorage.setItem("kaaval_pace", String(paceVal)); } catch {}
+
+    state.profile = await postJSON("/api/profile", {
+      name: $("profName").value.trim(),
+      phone: $("profPhone").value.trim(),
+      city: $("profCity").value.trim(),
+      lang: state.lang,
+      notify_browser: $("profNotify").checked,
+      auto_speak: $("profAutoSpeak").checked,
+      elder: elderVal,
+      pace: paceVal,
+      registered: true,
+    });
+    toast(t("saved"), "ok");
+    await refreshHome();
+  } catch (err) { errorToast(err); }
+};
+
+if ($("resetProfBtn")) $("resetProfBtn").onclick = async (e) => {
+  const ok = await showConfirmDialog({
+    title: t("confirm_title"),
+    desc: t("confirm_reset_prof"),
+    confirmText: t("reset_profile"),
+    triggerEl: e.currentTarget
+  });
+  if (!ok) return;
+  try {
+    try { localStorage.removeItem("kaaval_onboarded"); } catch {}
+    await postJSON("/api/profile", {
+      name: "", phone: "", city: "", lang: state.lang,
+      notify_browser: true, auto_speak: true, registered: false, elder: false
+    });
+    setElderMode(false);
+    toast(t("saved"), "ok");
+    $("regOverlay").hidden = false;
+    await refreshHome();
+  } catch (err) { errorToast(err); }
+};
+
+$("testNotifBtn").onclick = () => {
+  showNotificationPopup(
+    { notice_type: "tneb_disconnection", amount: 1845, due_date: "2026-12-18" },
+    () => go("reminders")
+  );
+};
+
+// ---------------------------------------------------------------- privacy
+function renderPrivacy() {
+  const grid = $("privacyGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
+  const data = state.lang === "ta"
+    ? [
+        ["காவல் என்ன படிக்கிறது?", "கடிதத்தின் படம் அனுப்பும்போது, கடித வகை, அனுப்பிய அலுவலகம், கட்ட வேண்டிய தொகை, மற்றும் கடைசி தேதி மட்டுமே பிரித்தெடுக்கப்படுகிறது."],
+        ["உங்கள் தரவு எங்கே உள்ளது?", "உங்கள் கடிதங்கள், புகைப்படங்கள், மற்றும் சுயவிவரம் இந்த கணினியின் உள்ளேயே (SQLite) பாதுகாப்பாக வைக்கப்படுகின்றன."],
+        ["மூன்றாம் தரப்பு AI சேவைகள்?", "படம் படிப்பதற்கு Google Gemini AI மற்றும் குரல் வாசிப்புக்கு Sarvam AI மட்டுமே பயன்படுத்தப்படுகிறது. உங்கள் தனிப்பட்ட தரவுகள் விற்கப்படாது."],
+        ["உங்கள் கட்டுப்பாடு", "எப்போது வேண்டுமானாலும் உங்கள் கடிதங்களை நீக்கலாம், அல்லது அமைப்புகளில் உங்கள் சுயவிவரத்தை முழுமையாக அழிக்கலாம்."],
+        ["சட்ட மறுப்பு", "காவல் எளிய தமிழ்/ஆங்கில விளக்கத்தையும் நினைவூட்டலையும் மட்டுமே வழங்குகிறது. இது சட்ட ஆலோசனை அல்ல."]
+      ]
+    : [
+        ["What Kaaval reads", "When you upload a notice photo, Kaaval extracts only the notice type, issuing authority, amount due, and deadline."],
+        ["Where your data lives", "Your notices, uploaded files, and profile are stored locally on this machine in SQLite."],
+        ["Third-party AI services", "Notice images are processed by Google Gemini for text extraction, and confirmation summaries by Sarvam AI for Tamil/English speech."],
+        ["Your control", "You can delete completed items, remove sample records, or reset your profile at any time."],
+        ["Disclaimer", "Kaaval provides plain-language explanations and reminders only. It does not provide legal advice."]
+      ];
+
+  data.forEach(([h, pText]) => {
+    const card = el("div", "card privacy-card");
+    card.append(el("h3", null, h), el("p", null, pText));
+    grid.appendChild(card);
+  });
+}
+
+// ---------------------------------------------------------------- language
 function applyLang(lang) {
   state.lang = lang === "en" ? "en" : "ta";
-  localStorage.setItem("kaaval_lang", state.lang);
+  try { localStorage.setItem("kaaval_lang", state.lang); } catch {}
   document.documentElement.lang = state.lang;
   document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = t(el.dataset.i18n);
-  });
-  if (!state.reminders || !state.reminders.length) $("nextReminderVal").textContent = t("none");
-  applyStatusText();
-  if (state.samples.length) renderSamples();
-  if (state.notice) renderReadback(state.notice, false);
-  if (state.explainOut) explainScreen(state.explainOut, false);
-  if (state.reminders) renderReminders(state.reminders, state.telephony);
+  document.querySelectorAll("[data-i18n]").forEach((x) => (x.textContent = t(x.dataset.i18n)));
+  renderStatus();
+  renderSamples();
+  renderGuide();
+  const name = state.profile?.name;
+  $("greeting").textContent = name ? `${greeting()}, ${name}` : greeting();
+  if (state.screen === "readback" && state.notice) readback(state.notice, false);
+  if (state.screen === "explain" && state.explainOut && state.notice) reopen(state.notice);
+  if (state.screen === "history") renderNoticeCards($("historyGrid"), state.notices);
+  if (state.screen === "reminders") loadReminders();
+  if (state.screen === "help") loadHelp();
+  if (state.screen === "settings") loadSettings();
+  if (state.screen === "privacy") renderPrivacy();
+  refreshHome();
 }
 document.querySelectorAll(".lang-btn").forEach((b) => (b.onclick = () => applyLang(b.dataset.lang)));
 
-// ---------- nav ----------
-document.querySelectorAll(".nav").forEach((n) => (n.onclick = async () => {
-  if (n.dataset.go === "help") {
-    const c = await fetch("/api/handoff").then((r) => r.json()).catch(() => []);
-    fillContacts($("helpContacts"), c);
-  }
-  show(n.dataset.go);
-}));
+function reopen(n) {
+  state.notice = n;
+  if (!n.final) { readback(n, false); return; }
+  postJSON(`/api/notices/${n.id}/confirm`, {
+    amount: n.final.amount,
+    due_date: n.final.due_date,
+    lang: state.lang,
+  }).then((out) => explainScreen(out, false)).catch(errorToast);
+}
 
-applyLang(state.lang);
-loadStatus().then(loadSamples).catch((e) => banner(e.message));
-show("home");
+// ---------------------------------------------------------------- boot & safe registration (B1-B5)
+const notifiedIds = new Set();
+async function pollRemindersAndNotify() {
+  await refreshHome();
+  (Array.isArray(state.reminders) ? state.reminders : []).forEach((r) => {
+    if (r.status === "delivered" && !notifiedIds.has(r.id)) {
+      notifiedIds.add(r.id);
+      showNotificationPopup(r, () => openCall(r.id));
+    }
+  });
+}
+
+// Registration form submit
+$("regForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const lang = $("regLang").value || "ta";
+  const elderVal = $("regElder") ? $("regElder").checked : false;
+  setElderMode(elderVal);
+  try { localStorage.setItem("kaaval_onboarded", "1"); } catch {}
+
+  try {
+    state.profile = await postJSON("/api/profile", {
+      name: $("regName").value.trim(),
+      phone: "",
+      city: $("regCity").value.trim(),
+      lang,
+      notify_browser: true,
+      auto_speak: true,
+      elder: elderVal,
+      pace: elderVal ? 0.75 : 0.9,
+      registered: true,
+    });
+  } catch (err) {
+    console.warn("Could not save profile, continuing as guest:", err);
+  }
+  $("regOverlay").hidden = true;
+  applyLang(lang);
+  toast(t("saved"), "ok");
+};
+
+// Continue as guest (B2)
+$("regSkipBtn").onclick = () => {
+  try { localStorage.setItem("kaaval_onboarded", "1"); } catch {}
+  $("regOverlay").hidden = true;
+  show("home");
+};
+
+(async function boot() {
+  setElderMode(state.elder);
+  applyLang(state.lang);
+  await loadStatus();
+
+  // Safe registration check (B1-B4)
+  let onboarded = false;
+  try { onboarded = localStorage.getItem("kaaval_onboarded") === "1"; } catch {}
+
+  try {
+    state.profile = await api("/api/profile");
+    if (state.profile?.elder) setElderMode(true);
+    if (!onboarded && state.profile && !state.profile.registered) {
+      $("regLang").value = state.lang;
+      if ($("regElder")) $("regElder").checked = state.elder;
+      $("regOverlay").hidden = false;
+    } else if (state.profile?.name) {
+      $("greeting").textContent = `${greeting()}, ${state.profile.name}`;
+    }
+  } catch (err) {
+    console.warn("Profile fetch failed, continuing safely:", err);
+    if (!onboarded) $("regOverlay").hidden = false;
+  }
+
+  try { state.samples = await api("/api/samples"); } catch {}
+  renderSamples();
+  renderGuide();
+  await pollRemindersAndNotify();
+  show("home");
+  setInterval(pollRemindersAndNotify, 30000);
+})();

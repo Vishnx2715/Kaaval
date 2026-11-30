@@ -45,7 +45,8 @@ def explain(final: dict, notice_type: str | None, lang: str = "ta") -> dict:
     amt_en = f"₹{amount:,.0f}" if isinstance(amount, (int, float)) else "not specified"
     due_en = en_date(final.get("due_date"))
     name_en = info.get("name_en", info["name_ta"])
-    lines_en = [f"This is a {name_en}."]
+    article = "an" if name_en[:1].lower() in "aeiou" else "a"
+    lines_en = [f"This is {article} {name_en}."]
     if isinstance(amount, (int, float)):
         lines_en.append(f"Amount to pay is {amt_en}.")
     lines_en.append(f"Due date is {due_en}.")
@@ -62,4 +63,5 @@ def explain(final: dict, notice_type: str | None, lang: str = "ta") -> dict:
         "next_steps_ta": info["next_steps_ta"],
         "amount_text": amt_en if lang == "en" else amt_ta,
         "due_text": due_en if lang == "en" else due_ta,
+        "official_url": info.get("official_url"),
     }
