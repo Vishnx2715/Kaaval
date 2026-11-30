@@ -721,6 +721,16 @@ html, body { overflow-x: hidden; width: 100%; }
 /* ---------- mobile layout fix: undo the desktop sticky 270px sidebar ---------- */
 @media (max-width: 760px) {
   .shell { flex-direction: column; }
-  .side { position: relative; width: 100%; height: auto; flex: none; overflow: visible; border-right: 0; }
+  .side { position: relative; width: 100%; height: auto; min-height: 0; flex: none; overflow: visible; border-right: 0; }
   .main { width: 100%; max-width: 100%; flex: 1 1 auto; }
 }
+
+/* ---------- layout & alignment fixes ---------- */
+
+/* Sidebar fill: extend background to full page height so no pale gap appears on scroll */
+.shell { align-items: stretch; }
+.side { min-height: 100vh; }
+
+/* reg-card row-2: align cells to their tops so a tall label doesn't shift the input down */
+.reg-card .row-2 { align-items: start; }
+.row-2 label { display: flex; flex-direction: column; gap: 4px; }

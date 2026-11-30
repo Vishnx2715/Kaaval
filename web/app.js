@@ -1823,23 +1823,35 @@ $("testNotifBtn").onclick = () => {
 
 // ---------------------------------------------------------------- privacy
 function renderPrivacy() {
-  const grid = $("privacyGrid");
+  const grid = $("privacyBody");
   if (!grid) return;
   grid.innerHTML = "";
   const data = state.lang === "ta"
     ? [
         ["காவல் என்ன படிக்கிறது?", "கடிதத்தின் படம் அனுப்பும்போது, கடித வகை, அனுப்பிய அலுவலகம், கட்ட வேண்டிய தொகை, மற்றும் கடைசி தேதி மட்டுமே பிரித்தெடுக்கப்படுகிறது."],
-        ["உங்கள் தரவு எங்கே உள்ளது?", "உங்கள் கடிதங்கள், புகைப்படங்கள், மற்றும் சுயவிவரம் இந்த கணினியின் உள்ளேயே (SQLite) பாதுகாப்பாக வைக்கப்படுகின்றன."],
-        ["மூன்றாம் தரப்பு AI சேவைகள்?", "படம் படிப்பதற்கு Google Gemini AI மற்றும் குரல் வாசிப்புக்கு Sarvam AI மட்டுமே பயன்படுத்தப்படுகிறது. உங்கள் தனிப்பட்ட தரவுகள் விற்கப்படாது."],
-        ["உங்கள் கட்டுப்பாடு", "எப்போது வேண்டுமானாலும் உங்கள் கடிதங்களை நீக்கலாம், அல்லது அமைப்புகளில் உங்கள் சுயவிவரத்தை முழுமையாக அழிக்கலாம்."],
-        ["சட்ட மறுப்பு", "காவல் எளிய தமிழ்/ஆங்கில விளக்கத்தையும் நினைவூட்டலையும் மட்டுமே வழங்குகிறது. இது சட்ட ஆலோசனை அல்ல."]
+        ["உங்கள் தரவு எங்கே உள்ளது?", "உங்கள் கடிதங்கள், புகைப்படங்கள், மற்றும் சுயவிவரம் இந்த கணினியின் உள்ளேயே (SQLite) பாதுகாப்பாக வைக்கப்படுகின்றன. தரவுகள் வெளி சேவையகங்களுக்கு அனுப்பப்படுவதில்லை."],
+        ["மூன்றாம் தரப்பு AI சேவைகள்", "படம் படிப்பதற்கு Google Gemini AI மற்றும் குரல் வாசிப்புக்கு Sarvam AI மட்டுமே பயன்படுத்தப்படுகிறது. உங்கள் தனிப்பட்ட தரவுகள் விற்கப்படாது, பரிமாறப்படாது."],
+        ["Gemini AI & Sarvam AI", "புகைப்படங்கள் Google Gemini-க்கு மட்டுமே OCR நோக்கத்திற்காக அனுப்பப்படுகின்றன. உரை வாசிப்புக்கு Sarvam AI பயன்படுத்தப்படுகிறது. API key இல்லாமல் இந்த சேவைகள் இயங்காது."],
+        ["உங்கள் கட்டுப்பாடு", "எப்போது வேண்டுமானாலும் உங்கள் கடிதங்களை நீக்கலாம். அமைப்புகளில் உங்கள் சுயவிவரத்தை முழுமையாக அழிக்கலாம். பதிவேற்றிய படங்கள் நீக்கினால் சேவையகத்திலிருந்தும் நீக்கப்படும்."],
+        ["குழந்தைகள் தரவுகள்", "காவல் 13 வயதுக்கு கீழ் உள்ளவர்களிடமிருந்து தரவு சேகரிக்கவில்லை."],
+        ["அறிவிப்புகள்", "உலாவி அறிவிப்புகளை நீங்கள் அனுமதித்தால் மட்டுமே நினைவூட்டல்கள் அனுப்பப்படும். அனுமதி மறுக்கப்பட்டால் அறிவிப்புகள் வராது."],
+        ["சட்ட மறுப்பு", "காவல் எளிய தமிழ்/ஆங்கில விளக்கத்தையும் நினைவூட்டலையும் மட்டுமே வழங்குகிறது. இது சட்ட ஆலோசனை அல்ல. எந்த முடிவும் பயனரின் சொந்த தீர்மானமே."],
+        ["தொடர்பு கொள்ள", "இந்த செயலியை பற்றிய கேள்விகள் அல்லது புகார்களுக்கு github.com/Vishnx2715/Kaaval-ல் Issue திறக்கலாம்."],
+        ["கொள்கை புதுப்பிப்புகள்", "இந்த தனியுரிமைக் கொள்கை திட்டத்தின் Github repository-ல் புதுப்பிக்கப்படும். தொடர்ந்து பயன்படுத்துவது நீங்கள் ஒப்புக்கொண்டதாக கருதப்படும்."]
       ]
     : [
-        ["What Kaaval reads", "When you upload a notice photo, Kaaval extracts only the notice type, issuing authority, amount due, and deadline."],
-        ["Where your data lives", "Your notices, uploaded files, and profile are stored locally on this machine in SQLite."],
-        ["Third-party AI services", "Notice images are processed by Google Gemini for text extraction, and confirmation summaries by Sarvam AI for Tamil/English speech."],
-        ["Your control", "You can delete completed items, remove sample records, or reset your profile at any time."],
-        ["Disclaimer", "Kaaval provides plain-language explanations and reminders only. It does not provide legal advice."]
+        ["What Kaaval reads", "When you upload a notice photo, Kaaval extracts only the notice type, issuing authority, amount due, and deadline. No personal chats or unrelated content is read."],
+        ["Where your data lives", "Your notices, uploaded files, and profile are stored locally on this device in a SQLite database. No data is sent to any external server except when processing with AI keys you configure."],
+        ["Third-party AI services", "Notice images are sent to Google Gemini (for OCR) and Sarvam AI (for Tamil/English voice). These are only activated when you provide your own API keys. Without keys, the app runs in demo mode offline."],
+        ["Google Gemini API", "Photos you upload are sent to Google Gemini's API solely for text extraction. Google's privacy policy at policies.google.com/privacy applies. Keys are stored only in your .env file, never committed to code."],
+        ["Sarvam AI (Voice)", "Tamil speech synthesis and speech-to-text use Sarvam AI's API (api.sarvam.ai). Audio files are cached locally to avoid repeated API calls. Sarvam's privacy policy applies when this service is used."],
+        ["Browser notifications", "Reminder notifications are only sent if you grant permission in your browser. You can revoke permission at any time through your browser settings."],
+        ["Your control", "You can delete any notice, uploaded file, or reminder at any time. Deleting a notice also removes the uploaded photo from the server. You can reset your entire profile from the Settings screen."],
+        ["Children's privacy", "Kaaval is designed for adult citizens managing official notices. We do not knowingly collect data from persons under 13 years of age."],
+        ["Data retention", "Notices and reminders remain until you delete them. Uploaded photos are stored only for as long as the associated notice exists. There is no automatic expiry."],
+        ["Legal disclaimer", "Kaaval provides plain-language explanations and deadline reminders only. It does not provide legal advice. All decisions remain yours. For serious legal matters, consult a qualified advocate or the NALSA free legal aid helpline: 15100."],
+        ["Contact & source code", "Kaaval is open source. File questions, bugs, or concerns at github.com/Vishnx2715/Kaaval. The full source code is publicly available for audit."],
+        ["Policy updates", "This privacy policy is maintained in the project's GitHub repository. Continued use after any update constitutes acceptance of the revised policy."]
       ];
 
   data.forEach(([h, pText]) => {
