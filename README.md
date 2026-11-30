@@ -1,5 +1,7 @@
 # காவல் · Kaaval
 
+![Judge test](https://github.com/Vishnx2715/Kaaval/actions/workflows/judge-test.yml/badge.svg)
+
 A voice guardian for scary government paper. Send a photo of a notice (electricity disconnection, property tax, court summons). Kaaval reads it, **reads the amount and date back to you in Tamil and asks "Correct?"**, explains what happens if you ignore it, reminds you before the deadline, and says when you need a human.
 
 **No keys? The app runs in demo mode with 3 sample notices — no setup needed.**
