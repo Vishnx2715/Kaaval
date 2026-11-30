@@ -1,0 +1,50 @@
+[
+  {
+    "id": "tneb_consumer",
+    "name_en": "TANGEDCO Consumer Grievance Cell",
+    "name_ta": "தமிழ்நாடு மின்சார வாரியம் – நுகர்வோர் புகார் மையம்",
+    "what": "Electricity bill & disconnection helpline (24×7)",
+    "contact": "1912",
+    "phone": "1912",
+    "type": "government",
+    "verified": true,
+    "url": "https://www.tnebnet.org",
+    "notice_types": ["tneb_disconnection"]
+  },
+  {
+    "id": "tnlsa",
+    "name_en": "Tamil Nadu State Legal Services Authority (TNSLSA)",
+    "name_ta": "தமிழ்நாடு மாநில சட்ட சேவைகள் ஆணையம்",
+    "what": "Free legal aid & court notice guidance",
+    "contact": "044-25340056",
+    "phone": null,
+    "type": "legal_aid",
+    "verified": false,
+    "url": "https://tnslsa.tn.gov.in",
+    "notice_types": ["court_summons", "tehsildar_notice"]
+  },
+  {
+    "id": "property_tax",
+    "name_en": "Local Body / Corporation Tax Office",
+    "name_ta": "உள்ளாட்சி / மாநகராட்சி வரி அலுவலகம்",
+    "what": "Property tax assessment & payment queries",
+    "contact": "044-25384520",
+    "phone": null,
+    "type": "government",
+    "verified": false,
+    "url": "https://chennaicorporation.gov.in",
+    "notice_types": ["property_tax_demand"]
+  },
+  {
+    "id": "dlsa",
+    "name_en": "NALSA Free Legal Aid Helpline",
+    "name_ta": "NALSA இலவச சட்ட உதவி உதவி எண்",
+    "what": "NALSA toll-free legal aid helpline (verified, all India)",
+    "contact": "15100",
+    "phone": "15100",
+    "type": "legal_aid",
+    "verified": true,
+    "url": "https://nalsa.gov.in",
+    "notice_types": ["court_summons", "tehsildar_notice", "other"]
+  }
+]

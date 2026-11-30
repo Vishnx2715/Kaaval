@@ -679,3 +679,41 @@ body.elder .card { padding: 26px; }
 html, body { overflow-x: hidden; width: 100%; }
 .shell, .main, .screen, .cols { max-width: 100%; }
 :focus-visible { outline: 3px solid var(--saffron) !important; outline-offset: 2px !important; }
+
+/* ---------- demo mode (no key) ---------- */
+.demo-card { border: 2px solid var(--saffron); background: var(--saffron-bg); }
+.demo-card .card-head { margin-bottom: 6px; }
+.demo-pill { background: var(--saffron-pill); color: #6B3E00; font-weight: 700; letter-spacing: .04em; }
+.sample-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.sample-list.mini { gap: 8px; }
+.sample {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--line);
+  background: #fff; cursor: pointer; font: inherit; font-size: 16px; font-weight: 600;
+  color: var(--ink); text-align: left; transition: .2s var(--ease);
+}
+.sample:hover { border-color: var(--teal-btn); background: var(--teal-soft); transform: translateY(-2px); }
+.sample .s-ic {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--teal-soft); color: var(--teal);
+  display: grid; place-items: center; flex: none;
+}
+.sample .s-ic .ic { width: 20px; height: 20px; }
+.sample .s-ic.warn { background: var(--coral-bg); color: var(--coral); }
+.sample .s-ic.hi { background: var(--saffron-pill); color: #6B3E00; }
+.sample span { flex: 1; min-width: 0; }
+.sample .ic.arrow { width: 18px; height: 18px; color: var(--teal-btn); }
+.sample.mini { padding: 10px 14px; font-size: 15px; }
+
+/* Drop zone no-key state */
+.hero-drop.no-key { cursor: pointer; border-color: var(--line); }
+.hero-drop.no-key:hover { border-color: var(--teal-btn); }
+.drop-tip.warn { background: var(--coral-bg); color: var(--coral); font-weight: 600; }
+
+/* Small demo link (live mode) under drop zone */
+.demo-link-row { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; }
+.demo-link-row[hidden] { display: none; }
+#demoTryLink { font-size: 15px; text-decoration: underline; }
+.demo-mini-menu {
+  width: 100%; max-width: 420px; background: #fff; border: 1.5px solid var(--line);
+  border-radius: 14px; padding: 10px; box-shadow: var(--shadow);
+}

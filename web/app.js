@@ -52,8 +52,12 @@ const I18N = {
     photo_cta: "கடிதத்தைப் படம் எடுங்கள்", try_sample: "மாதிரியைப் பாருங்கள்",
     stat_notices: "படித்த கடிதங்கள்", stat_next: "அடுத்த கடைசி தேதி", stat_reminders: "நினைவூட்டல்கள்",
     drop_title: "படத்தை இங்கே போடுங்கள் அல்லது தேர்வு செய்யுங்கள்", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB வரை",
-    photo_hint: "நல்ல வெளிச்சத்தில், முழு கடிதமும் தெரியும்படி எடுங்கள்", photo_nokey: "key not set: மாதிரி கடிதம் பயன்படுத்துங்கள்",
+    photo_hint: "நல்ல வெளிச்சத்தில், முழு கடிதமும் தெரியும்படி எடுங்கள்", photo_nokey: "படம் படிக்க Gemini key தேவை. கீழே மாதிரியை முயற்சிக்கவும்",
     samples_title: "மாதிரி கடிதங்கள்", samples_tag: "DEMO",
+    demo_card_title: "மாதிரி கடிதம் முயற்சிக்கவும்",
+    demo_card_lead: "API key இல்லை, எனவே படம் படிக்கும் வசதி இல்லை. இந்த மாதிரிகள் முழு flow-ஐ காட்டுகின்றன.",
+    demo_try_link: "மாதிரி கடிதத்தை முயற்சிக்கவும்",
+    try_sample_btn: "மாதிரியை முயற்சிக்கவும்",
     guide_title: "அரசு அறிவிப்புகள் வழிகாட்டி", guide_lead: "துறை வாரியான விதிகள், காலக்கெடு மற்றும் உடனடி உதவி எண்கள்", guide_tag: "தமிழ்நாடு",
     add_this_type: "இந்தக் கடிதத்தை சேர்", call_helpline: "அழைக்க:", emergency_badge: "உடனடி நடவடிக்கை", legal_aid_btn: "இலவச சட்ட உதவி",
     how_title: "காவல் எப்படி உதவும்", how_1: "கடிதத்தின் படம் அனுப்புங்கள்", how_2: "தொகை, தேதியைப் படித்துச் சொல்லும். நீங்கள் சரிபார்க்கலாம்.", how_3: "என்ன செய்ய வேண்டும் என்று தமிழில் விளக்கும்", how_4: "கடைசி தேதிக்கு முன் அழைத்து நினைவூட்டும்",
@@ -88,7 +92,7 @@ const I18N = {
     help_note: "இலவச அரசு மற்றும் சட்ட உதவி எண்கள்.",
     // Empty states
     history_empty_title: "கடிதங்கள் இன்னும் இல்லை", history_empty_desc: "அரசு கடிதத்தைப் படம் எடுக்கவும் அல்லது மாதிரியை முயற்சிக்கவும்.",
-    rem_empty_title: "நினைவூட்டல்கள் இன்னும் இல்லை", rem_empty_desc: "கடிதத்தைச் சரிபார்த்து நினைவூட்டல் அமைத்தால் அழைப்புகள் வரும்.", rem_empty_action: "கடிதத்தைப் படிக்கவும்",
+    rem_empty_title: "நினைவூட்டல்கள் இன்னும் இல்லை", rem_empty_desc: "கடிதத்தைச் சரிபார்த்து நினைவூட்டல் அமைத்தால் அழைப்புகள் வரும்.", rem_empty_action: "கடிதத்தைப் படிக்கவும்", rem_empty_action_demo: "மாதிரியை முயற்சிக்கவும்",
     files_empty_title: "கோப்புகள் இன்னும் இல்லை", files_empty_desc: "நீங்கள் பதிவேற்றிய கடிதப் படங்கள் இங்கே தோன்றும்.", upload_file_btn: "கடிதத்தைப் பதிவேற்றவும்",
     // Confirm modal
     confirm_title: "உறுதிப்படுத்தவும்",
@@ -134,8 +138,12 @@ const I18N = {
     photo_cta: "Photograph a notice", try_sample: "Try a sample",
     stat_notices: "Notices read", stat_next: "Next deadline", stat_reminders: "Reminders",
     drop_title: "Drop a photo here or tap to choose", drop_sub: "JPG, PNG, HEIC, PDF · up to 15 MB",
-    photo_hint: "Good light, whole letter in frame", photo_nokey: "Key not set: use a sample notice",
+    photo_hint: "Good light, whole letter in frame", photo_nokey: "Photo reading needs a Gemini key. Try a sample below",
     samples_title: "Sample notices", samples_tag: "DEMO",
+    demo_card_title: "Try Kaaval with a sample notice",
+    demo_card_lead: "No API key set, so photo reading is off. These samples show the full flow.",
+    demo_try_link: "Try a demo notice",
+    try_sample_btn: "Try a sample",
     guide_title: "Official Notices Guide", guide_lead: "Department rules, deadlines, and direct citizen helplines", guide_tag: "Tamil Nadu",
     add_this_type: "Add this notice", call_helpline: "Call:", emergency_badge: "Action Required", legal_aid_btn: "Free Legal Aid",
     how_title: "How Kaaval helps", how_1: "Send a photo of the letter", how_2: "It reads the amount and date aloud. You confirm.", how_3: "It explains what to do in simple words", how_4: "It calls you before the deadline",
@@ -168,7 +176,7 @@ const I18N = {
     st_ai: "AI reading", st_voice: "Sarvam voice", st_demo: "Demo mode",
     // Empty states
     history_empty_title: "No notices saved yet", history_empty_desc: "Photograph an official notice or try a sample to see Kaaval in action.",
-    rem_empty_title: "No reminders scheduled", rem_empty_desc: "Confirm a notice and set reminders to get phone call alerts.", rem_empty_action: "Read a notice",
+    rem_empty_title: "No reminders scheduled", rem_empty_desc: "Confirm a notice and set reminders to get phone call alerts.", rem_empty_action: "Read a notice", rem_empty_action_demo: "Try a sample",
     files_empty_title: "No uploaded files yet", files_empty_desc: "Photos and PDFs you upload will appear here.", upload_file_btn: "Upload a notice",
     // Confirm modal
     confirm_title: "Please confirm",
@@ -581,6 +589,7 @@ function renderStatus() {
   add(t("st_ai"), s.extract);
   add(t("st_voice"), s.voice);
   if (s.demo_mode) add(t("st_demo"), true);
+  renderDemoCard();
 }
 
 function greeting() {
@@ -590,23 +599,92 @@ function greeting() {
 
 // ---------------------------------------------------------------- samples (Home screen)
 const SAMPLE_ICON = { tneb_sample: ["doc", ""], tax_sample_misread: ["alert", "warn"], court_sample: ["help", "hi"] };
-function renderSamples() {
-  const box = $("samples");
-  if (!box) return;
-  box.innerHTML = "";
+
+function buildSampleButtons(container, miniStyle = false) {
+  container.innerHTML = "";
   const list = Array.isArray(state.samples) && state.samples.length ? state.samples : [
     { id: "tneb_sample", label_ta: "மின் இணைப்பு துண்டிப்பு அறிவிப்பு" },
     { id: "tax_sample_misread", label_ta: "சொத்து வரி கேட்பு (பிழையான வாசிப்பு)" },
     { id: "court_sample", label_ta: "நீதிமன்ற அழைப்பாணை" }
   ];
   list.forEach((s) => {
-    const b = el("button", "sample"); b.type = "button";
+    const b = el("button", miniStyle ? "sample mini" : "sample"); b.type = "button";
     const [ic, tone] = SAMPLE_ICON[s.id] || ["doc", ""];
     const ib = el("span", `s-ic ${tone}`); ib.appendChild(icon(ic));
     b.append(ib, el("span", null, state.lang === "en" ? (SAMPLE_EN[s.id] || s.label_ta) : s.label_ta), icon("arrow", "ic arrow"));
     b.onclick = () => openSample(s.id);
-    box.appendChild(b);
+    container.appendChild(b);
   });
+}
+
+function renderSamples() {
+  const box = $("samples");
+  if (box) buildSampleButtons(box, false);
+  const mini = $("samplesMini");
+  if (mini) buildSampleButtons(mini, true);
+}
+
+function renderDemoCard() {
+  const noKey = !(state.status && state.status.extract);
+  const demoCard = $("demoCard");
+  const demoLinkRow = $("demoLinkRow");
+  const dropZone = $("dropZone");
+  const photoEl = $("photo");
+  const hint = $("photoHint");
+  const dropDemoLink = $("dropDemoLink");
+
+  if (demoCard) {
+    demoCard.hidden = !noKey;
+    if (!noKey && demoLinkRow) demoLinkRow.hidden = false;
+    else if (demoLinkRow) demoLinkRow.hidden = true;
+    // Populate demo card text
+    const title = $("demoCdTitle"); if (title) title.textContent = t("demo_card_title");
+    const lead = $("demoCdLead"); if (lead) lead.textContent = t("demo_card_lead");
+    const tag = $("demoCdTag"); if (tag) tag.textContent = t("samples_tag");
+  }
+
+  if (hint) {
+    hint.textContent = noKey ? t("photo_nokey") : t("photo_hint");
+    hint.className = noKey ? "drop-tip warn" : "drop-tip";
+  }
+
+  // Drop zone: when no key, clicking the file input is blocked; redirect to demo card
+  if (photoEl && dropZone) {
+    if (noKey) {
+      photoEl.setAttribute("disabled", "disabled");
+      dropZone.classList.add("no-key");
+      dropZone.setAttribute("title", t("photo_nokey"));
+      // Override label click to scroll instead
+      dropZone.onclick = (e) => {
+        e.preventDefault();
+        const card = $("demoCard");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    } else {
+      photoEl.removeAttribute("disabled");
+      dropZone.classList.remove("no-key");
+      dropZone.removeAttribute("title");
+      dropZone.onclick = null;
+    }
+  }
+
+  if (dropDemoLink) {
+    dropDemoLink.hidden = !noKey;
+    if (!noKey && demoLinkRow) {
+      demoLinkRow.hidden = false;
+      const link = $("demoTryLink");
+      if (link) {
+        link.textContent = t("demo_try_link");
+        link.onclick = () => {
+          const mini = $("demoMiniMenu");
+          if (mini) {
+            mini.hidden = !mini.hidden;
+            if (!mini.hidden) buildSampleButtons($("samplesMini"), true);
+          }
+        };
+      }
+    }
+  }
 }
 
 // ---------------------------------------------------------------- notice guide & directory
@@ -764,14 +842,20 @@ function renderNoticeCards(box, list) {
   if (!arr.length) {
     if (isHistory) {
       if ($("clearSamplesBtn")) $("clearSamplesBtn").hidden = true;
+      const noKey = !(state.status && state.status.extract);
+      const histActions = [
+        { text: t("add_manual"), variant: "outline", onClick: () => openManualAdd() }
+      ];
+      if (noKey) {
+        histActions.unshift({ text: t("try_sample_btn"), variant: "saffron", onClick: () => openSample("tax_sample_misread") });
+      } else {
+        histActions.unshift({ text: t("photo_cta"), variant: "saffron", onClick: () => $("photo").click() });
+      }
       box.appendChild(renderEmptyState({
         iconName: "doc",
         title: t("history_empty_title"),
         desc: t("history_empty_desc"),
-        actions: [
-          { text: t("photo_cta"), variant: "saffron", onClick: () => $("photo").click() },
-          { text: t("add_manual"), variant: "outline", onClick: () => openManualAdd() }
-        ]
+        actions: histActions
       }));
     } else {
       box.appendChild(el("div", "empty", t("history_empty_title")));
@@ -893,6 +977,13 @@ drop.addEventListener("drop", (e) => {
 });
 
 async function handlePhoto(file) {
+  // Guard: if no extraction key, refuse the file and scroll to demo card
+  if (!(state.status && state.status.extract)) {
+    const card = $("demoCard");
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    toast(t("photo_nokey"), "error");
+    return;
+  }
   show("scan");
   state.photoUrl = URL.createObjectURL(file);
   $("scanPhoto").style.backgroundImage = `url(${state.photoUrl})`;
@@ -1384,11 +1475,18 @@ function renderReminders() {
   const ul = $("reminderList"); ul.innerHTML = "";
   const arr = Array.isArray(state.reminders) ? state.reminders : [];
   if (!arr.length) {
+    const noKey = !(state.status && state.status.extract);
+    const remActions = noKey
+      ? [
+          { text: t("rem_empty_action_demo"), variant: "saffron", onClick: () => openSample("tneb_sample") },
+          { text: t("rem_empty_action"), variant: "outline", onClick: () => go("home") }
+        ]
+      : [{ text: t("rem_empty_action"), variant: "primary", onClick: () => go("home") }];
     ul.appendChild(renderEmptyState({
       iconName: "bell",
       title: t("rem_empty_title"),
       desc: t("rem_empty_desc"),
-      actions: [{ text: t("rem_empty_action"), variant: "primary", onClick: () => go("home") }]
+      actions: remActions
     }));
     return;
   }

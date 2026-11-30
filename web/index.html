@@ -9,7 +9,7 @@
 <title>காவல் · Kaaval</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/static/style.css?v=7">
+<link rel="stylesheet" href="/static/style.css?v=8">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -109,7 +109,28 @@
         <strong data-i18n="drop_title"></strong>
         <span class="muted" data-i18n="drop_sub"></span>
         <span class="drop-tip" id="photoHint"></span>
+        <a class="drop-demo-link" id="dropDemoLink" href="#demoCard" hidden></a>
       </label>
+
+      <!-- Demo mode card (visible when extract=false / no Gemini key) -->
+      <div class="card demo-card" id="demoCard" hidden>
+        <div class="card-head">
+          <div>
+            <h2 id="demoCdTitle"></h2>
+            <p class="card-sub" id="demoCdLead"></p>
+          </div>
+          <span class="tag-pill demo-pill" id="demoCdTag"></span>
+        </div>
+        <div class="sample-list" id="samples"></div>
+      </div>
+
+      <!-- Live mode: small "Try a demo notice" link under drop zone -->
+      <div class="demo-link-row" id="demoLinkRow" hidden>
+        <button class="link-btn" id="demoTryLink" type="button" id="demoTryLink"></button>
+        <div class="demo-mini-menu" id="demoMiniMenu" hidden>
+          <div class="sample-list mini" id="samplesMini"></div>
+        </div>
+      </div>
 
       <div class="card guide-card">
         <div class="card-head">
@@ -466,6 +487,6 @@
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="/static/app.js?v=7"></script>
+<script src="/static/app.js?v=8"></script>
 </body>
 </html>

@@ -1,0 +1,86 @@
+{
+    "tneb_disconnection": {
+        "name_ta": "மின் இணைப்பு துண்டிப்பு அறிவிப்பு",
+        "name_en": "Electricity Disconnection Notice",
+        "if_ignored_ta": "கட்டணம் செலுத்தாவிட்டால் உங்கள் மின் இணைப்பு துண்டிக்கப்படும்.",
+        "if_ignored_en": "If ignored, your electricity connection will be disconnected.",
+        "next_steps_ta": [
+            "தொகையை உடனடியாக TNEB அலுவலகம் அல்லது online portal மூலம் செலுத்துங்கள்.",
+            "ரசீதை பாதுகாப்பாக வையுங்கள்.",
+            "ஏதேனும் சிக்கல் இருந்தால் 1912 என்ற எண்ணில் அழைக்கவும்."
+        ],
+        "next_steps_en": [
+            "Pay the amount immediately at the TNEB office or via the TANGEDCO online portal.",
+            "Keep the payment receipt safe.",
+            "If there is an issue, call the TANGEDCO helpline at 1912."
+        ],
+        "official_url": "https://www.tnebnet.org/awp/login"
+    },
+    "property_tax_demand": {
+        "name_ta": "சொத்து வரி கேடுப்பு அறிவிப்பு",
+        "name_en": "Property Tax Demand Notice",
+        "if_ignored_ta": "வரி செலுத்தாவிட்டால் சட்ட நடவடிக்கை எடுக்கப்படும் மற்றும் அபராதம் விதிக்கப்படும்.",
+        "if_ignored_en": "If ignored, legal action may be taken and a penalty will be added.",
+        "next_steps_ta": [
+            "உள்ளாட்சி அலுவலகம் அல்லது online portal மூலம் வரியை செலுத்துங்கள்.",
+            "செலுத்திய ரசீதை பாதுகாப்பாக வையுங்கள்.",
+            "சந்தேகம் இருந்தால் நகராட்சி அலுவலகத்தை தொடர்பு கொள்ளுங்கள்."
+        ],
+        "next_steps_en": [
+            "Pay the tax at the local body office or via the municipal online portal.",
+            "Keep the payment receipt safe.",
+            "If in doubt, contact the municipal office."
+        ],
+        "official_url": "https://chennaicorporation.gov.in/gcc/online-payment/"
+    },
+    "court_summons": {
+        "name_ta": "நீதிமன்ற அழைப்பாணை",
+        "name_en": "Court Summons",
+        "if_ignored_ta": "நீதிமன்ற அழைப்பை புறக்கணித்தால் உங்களுக்கு எதிராக வாரண்ட் பிறப்பிக்கப்படலாம்.",
+        "if_ignored_en": "If ignored, a warrant may be issued against you.",
+        "next_steps_ta": [
+            "உடனடியாக ஒரு வழக்கறிஞரை அல்லது சட்ட உதவி மையத்தை தொடர்பு கொள்ளுங்கள்.",
+            "குறிப்பிட்ட தேதியில் நீதிமன்றத்தில் ஆஜராகுங்கள்.",
+            "இலவச சட்ட உதவிக்கு மாவட்ட சட்ட சேவைகள் ஆணையத்தை அணுகுங்கள்: 1800-425-6235."
+        ],
+        "next_steps_en": [
+            "Contact a lawyer or legal aid centre immediately.",
+            "Appear in court on the specified date.",
+            "For free legal aid, contact the District Legal Services Authority: 1800-425-6235."
+        ],
+        "official_url": "https://services.ecourts.gov.in/"
+    },
+    "tehsildar_notice": {
+        "name_ta": "வட்டாட்சியர் அலுவலக அறிவிப்பு",
+        "name_en": "Tahsildar Office Notice",
+        "if_ignored_ta": "இந்த அறிவிப்பை புறக்கணித்தால் சட்ட நடவடிக்கை எடுக்கப்படலாம்.",
+        "if_ignored_en": "If ignored, legal proceedings may be initiated against you.",
+        "next_steps_ta": [
+            "உடனடியாக உள்ளூர் வட்டாட்சியர் அலுவலகத்தை தொடர்பு கொள்ளுங்கள்.",
+            "தேவைப்பட்டால் சட்ட ஆலோசனை பெறுங்கள்.",
+            "இலவச சட்ட உதவிக்கு 1800-425-6235 என்ற எண்ணில் அழைக்கவும்."
+        ],
+        "next_steps_en": [
+            "Contact your local Tahsildar office immediately.",
+            "Seek legal advice if required.",
+            "For free legal aid, call 1800-425-6235."
+        ],
+        "official_url": "https://eservices.tn.gov.in/"
+    },
+    "other": {
+        "name_ta": "அரசு அறிவிப்பு",
+        "name_en": "Government Notice",
+        "if_ignored_ta": "இந்த அறிவிப்பை கவனமாக படியுங்கள். புறக்கணித்தால் சட்ட சிக்கல்கள் ஏற்படலாம்.",
+        "if_ignored_en": "Read this notice carefully. Ignoring it may lead to legal complications.",
+        "next_steps_ta": [
+            "அறிவிப்பை கவனமாக படித்து புரிந்துகொள்ளுங்கள்.",
+            "தேவைப்பட்டால் அலுவலகத்தை நேரில் சந்தியுங்கள்.",
+            "சட்ட சந்தேகம் இருந்தால் இலவச சட்ட உதவி மையத்தை தொடர்பு கொள்ளுங்கள்."
+        ],
+        "next_steps_en": [
+            "Read the notice carefully and understand what is required.",
+            "Visit the issuing office in person if needed.",
+            "For legal doubts, contact your nearest free legal aid centre."
+        ]
+    }
+}

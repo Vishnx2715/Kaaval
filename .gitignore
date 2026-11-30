@@ -13,6 +13,8 @@ scratch/
 
 # Runtime data
 data/
+!app/data/
+!app/data/**
 
 # OS
 .DS_Store
