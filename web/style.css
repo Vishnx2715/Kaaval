@@ -717,3 +717,10 @@ html, body { overflow-x: hidden; width: 100%; }
   width: 100%; max-width: 420px; background: #fff; border: 1.5px solid var(--line);
   border-radius: 14px; padding: 10px; box-shadow: var(--shadow);
 }
+
+/* ---------- mobile layout fix: undo the desktop sticky 270px sidebar ---------- */
+@media (max-width: 760px) {
+  .shell { flex-direction: column; }
+  .side { position: relative; width: 100%; height: auto; flex: none; overflow: visible; border-right: 0; }
+  .main { width: 100%; max-width: 100%; flex: 1 1 auto; }
+}

@@ -1018,9 +1018,19 @@ function renderPaper(n) {
   const ext = n.extraction;
   if (n.lines) {
     p.appendChild(el("span", "tag", "SAMPLE NOTICE"));
-    n.lines.forEach((l) => {
-      const d = el("div", l.style === "title" ? "title" : l.field ? "hl" : "", l.text);
-      if (l.field) d.dataset.field = l.field;
+    // Lines may be objects {text, style, field} or plain strings (newer fixtures).
+    const rawAmt = String(ext.amount?.raw || "").replace(/[₹,\s]/g, "");
+    const rawDate = String(ext.due_date?.raw || "");
+    n.lines.forEach((l, i) => {
+      let line = typeof l === "string" ? { text: l } : (l || {});
+      if (typeof l === "string") {
+        const flat = l.replace(/[₹,\s]/g, "");
+        if (i === 0 || (i === 1 && /NOTICE|அறிவிப்பு|SUMMONS|அழைப்பாணை/i.test(l))) line.style = "title";
+        else if (rawAmt && flat.includes(rawAmt)) line.field = "amount";
+        else if (rawDate && l.includes(rawDate)) line.field = "due_date";
+      }
+      const d = el("div", line.style === "title" ? "title" : line.field ? "hl" : "", line.text || "");
+      if (line.field) d.dataset.field = line.field;
       p.appendChild(d);
     });
     return;
