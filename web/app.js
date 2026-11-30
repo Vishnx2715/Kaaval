@@ -987,7 +987,18 @@ async function handlePhoto(file) {
   show("scan");
   state.photoUrl = URL.createObjectURL(file);
   $("scanPhoto").style.backgroundImage = `url(${state.photoUrl})`;
-  const steps = [ $("scanStep1"), $("scanStep2"), $("scanStep3"), $("scanStep4") ];
+
+  // Build scan step <li> elements fresh each time (they are not in static HTML)
+  const stepKeys = ["scan_1", "scan_2", "scan_3", "scan_4"];
+  const stepsList = $("scanSteps");
+  stepsList.innerHTML = "";
+  stepKeys.forEach((k, i) => {
+    const li = el("li", "", t(k));
+    li.id = `scanStep${i + 1}`;
+    stepsList.appendChild(li);
+  });
+
+  const steps = stepKeys.map((_, i) => $(`scanStep${i + 1}`));
   steps.forEach((s) => (s.className = ""));
   let stepIdx = 0;
   steps[0].className = "doing";
@@ -999,16 +1010,28 @@ async function handlePhoto(file) {
     }
   }, 1200);
 
+  // 45-second timeout: Gemini can be slow on first request
+  const ctrl = new AbortController();
+  const fetchTimeout = setTimeout(() => ctrl.abort(), 45000);
+
   const fd = new FormData(); fd.append("photo", file);
   try {
-    const res = await api("/api/notices", { method: "POST", body: fd });
+    const res = await api("/api/notices", { method: "POST", body: fd, signal: ctrl.signal });
+    clearTimeout(fetchTimeout);
     clearInterval(timer);
     steps.forEach((s) => (s.className = "done"));
     setTimeout(() => readback(res), 300);
   } catch (err) {
+    clearTimeout(fetchTimeout);
     clearInterval(timer);
     show("home");
-    errorToast(err);
+    if (err.name === "AbortError") {
+      toast(state.lang === "ta"
+        ? "படிக்க அதிக நேரம் ஆகிறது. மீண்டும் முயற்சிக்கவும்."
+        : "Reading timed out — Gemini is slow. Please try again.", "error");
+    } else {
+      errorToast(err);
+    }
   }
 }
 

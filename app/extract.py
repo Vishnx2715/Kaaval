@@ -54,7 +54,7 @@ EMPTY = {
     "summary_en": None,
 }
 
-MAX_SIDE = 2000  # px. Smaller = faster and cheaper; 2000 keeps small print readable.
+MAX_SIDE = 1200  # px. 1200px is enough for Gemini to read text; smaller = faster API + lower latency.
 
 
 class KeyNotSet(RuntimeError):
@@ -221,7 +221,7 @@ def _gemini(image: bytes, mime: str) -> dict:
 
     client = genai.Client(
         api_key=config.GEMINI_API_KEY,
-        http_options=types.HttpOptions(timeout=25_000),
+        http_options=types.HttpOptions(timeout=40_000),
     )
     last: tuple[str, str] = ("Could not read the notice.", "extract_failed")
     models = _models()
