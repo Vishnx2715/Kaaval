@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F3D3E">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<title>காவல் · Kaaval</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/static/style.css?v=5">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l4 4M14.4 14.4l4 4M18.4 5.6l-4 4M9.6 14.4l-4 4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 3v12M8 7l4-4 4 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4.5 4.5L19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-retake" viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M20 12a8 8 0 0 0-14.9-4L4 10M20 20v-6h-6"/><path d="M4 12a8 8 0 0 0 14.9 4l1.1-2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9 10a1 1 0 0 0 1 1h.5a3 3 0 0 1 3 3v.5a1 1 0 0 0 1 1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+</svg>
+
+<div class="shell">
+  <!-- Side navigation -->
+  <nav class="side" aria-label="Main">
+    <div class="brand">
+      <div class="logo"><svg class="ic" style="stroke:#0F3D3E;stroke-width:2.2"><use href="#i-shield"/></svg></div>
+      <div><div class="brand-ta">காவல்</div><div class="brand-en">Kaaval · Paper Guardian</div></div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+      <button type="button" class="lang-btn" data-lang="en">English</button>
+    </div>
+    <div class="nav-items">
+      <button class="nav" data-go="home"><svg class="ic"><use href="#i-home"/></svg><span data-i18n="nav_home"></span></button>
+      <button class="nav" data-go="history"><svg class="ic"><use href="#i-doc"/></svg><span data-i18n="nav_history"></span><b class="count" id="countNotices" hidden></b></button>
+      <button class="nav" data-go="reminders"><svg class="ic"><use href="#i-bell"/></svg><span data-i18n="nav_reminders"></span><b class="count" id="countReminders" hidden></b></button>
+      <button class="nav" data-go="help"><svg class="ic"><use href="#i-help"/></svg><span data-i18n="nav_help"></span></button>
+      <button class="nav" data-go="settings"><svg class="ic"><use href="#i-user"/></svg><span data-i18n="nav_settings"></span></button>
+      <button class="nav" data-go="privacy"><svg class="ic"><use href="#i-shield"/></svg><span data-i18n="nav_privacy"></span></button>
+    </div>
+    <div class="side-card" id="nextReminderCard">
+      <span data-i18n="next_rem_label"></span>
+      <strong id="nextReminderVal">—</strong>
+    </div>
+    <div class="status-chips" id="statusChips"></div>
+  </nav>
+
+  <main class="main" id="main">
+    <!-- Flow progress (only on flow screens) -->
+    <ol class="flow" id="flow" hidden>
+      <li data-step="1"><span>1</span><em data-i18n="flow_1"></em></li>
+      <li data-step="2"><span>2</span><em data-i18n="flow_2"></em></li>
+      <li data-step="3"><span>3</span><em data-i18n="flow_3"></em></li>
+      <li data-step="4"><span>4</span><em data-i18n="flow_4"></em></li>
+    </ol>
+
+    <!-- HOME -->
+    <section class="screen" id="screen-home">
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow" id="greeting"></p>
+          <h1 data-i18n="home_title"></h1>
+          <p class="lead" data-i18n="home_lead"></p>
+          <div class="hero-actions">
+            <label class="btn saffron big-btn" for="photo"><svg class="ic"><use href="#i-cam"/></svg><span data-i18n="photo_cta"></span></label>
+            <button class="btn ghost" id="heroSample" type="button"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="try_sample"></span></button>
+            <button class="btn ghost" id="manualHomeBtn" type="button"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="add_manual"></span></button>
+          </div>
+        </div>
+        <button class="orb" id="orb" type="button" aria-label="Kaaval">
+          <span class="orb-ring"></span><span class="orb-ring r2"></span>
+          <svg class="ic"><use href="#i-shield"/></svg>
+        </button>
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat"><span class="stat-num" id="statNotices">0</span><span data-i18n="stat_notices"></span></div>
+        <div class="stat"><span class="stat-num" id="statNext">—</span><span data-i18n="stat_next"></span></div>
+        <div class="stat"><span class="stat-num" id="statReminders">0</span><span data-i18n="stat_reminders"></span></div>
+      </div>
+
+      <div class="cols">
+        <label class="drop card" id="dropZone" for="photo">
+          <input type="file" id="photo" accept="image/*,.heic,.heif,.pdf" hidden>
+          <div class="drop-icon"><svg class="ic"><use href="#i-upload"/></svg></div>
+          <strong data-i18n="drop_title"></strong>
+          <span class="muted" data-i18n="drop_sub"></span>
+          <span class="drop-tip" id="photoHint"></span>
+        </label>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="samples_title"></h2><span class="tag-pill" data-i18n="samples_tag"></span></div>
+          <div id="samples" class="sample-list"></div>
+        </div>
+      </div>
+
+      <div class="card guide-card">
+        <div class="card-head">
+          <div>
+            <h2 data-i18n="guide_title"></h2>
+            <p class="card-sub" data-i18n="guide_lead"></p>
+          </div>
+          <span class="tag-pill live-pill" data-i18n="guide_tag"></span>
+        </div>
+        <div class="guide-tabs" id="guideTabs"></div>
+        <div class="guide-content" id="guideContent"></div>
+      </div>
+
+      <div class="how card">
+        <h2 data-i18n="how_title"></h2>
+        <ol class="how-steps">
+          <li><b>1</b><span data-i18n="how_1"></span></li>
+          <li><b>2</b><span data-i18n="how_2"></span></li>
+          <li><b>3</b><span data-i18n="how_3"></span></li>
+          <li><b>4</b><span data-i18n="how_4"></span></li>
+        </ol>
+      </div>
+
+      <div id="recentWrap" hidden>
+        <div class="section-head"><h2 data-i18n="recent_title"></h2><button class="link-btn" data-go="history" type="button" data-i18n="see_all"></button></div>
+        <div class="notice-grid" id="recent"></div>
+      </div>
+    </section>
+
+    <!-- SCANNING -->
+    <section class="screen" id="screen-scan" hidden>
+      <div class="scan-wrap">
+        <div class="scan-photo" id="scanPhoto"><div class="scan-line"></div></div>
+        <div class="scan-side">
+          <h1 data-i18n="scan_title"></h1>
+          <ul class="scan-steps" id="scanSteps"></ul>
+          <p class="muted" data-i18n="scan_note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- READ-BACK -->
+    <section class="screen" id="screen-readback" hidden>
+      <div class="row-between">
+        <div><h1 data-i18n="rb_title"></h1><p class="lead" data-i18n="rb_lead"></p></div>
+        <span class="pill" id="typePill"></span>
+      </div>
+
+      <div class="card empty-state" id="nothingFound" hidden>
+        <svg class="ic big-ic"><use href="#i-alert"/></svg>
+        <h2 data-i18n="nothing_title"></h2>
+        <p data-i18n="nothing_body"></p>
+        <label class="btn saffron" for="photo"><svg class="ic"><use href="#i-retake"/></svg><span data-i18n="retake"></span></label>
+      </div>
+
+      <div class="cols" id="rbBody">
+        <section class="card paper" id="paper" aria-label="Notice"></section>
+        <section class="stack">
+          <div class="card stack">
+            <div class="speaking" id="speaking"><span class="dot"><span class="bars"><i></i><i></i><i></i><i></i></span></span><span data-i18n="speaking"></span>
+              <button class="icon-btn" id="rbReplay" type="button" aria-label="Replay"><svg class="ic"><use href="#i-retake"/></svg></button></div>
+
+            <button class="value-card" id="vcAmount" type="button" data-field="amount">
+              <span class="label" data-i18n="amount_label"></span>
+              <span class="big" id="rbAmount"></span>
+              <span class="conf"><span class="conf-bar"><i id="confAmount"></i></span><em id="confAmountTxt"></em></span>
+              <span class="warn" id="rbAmountWarn" hidden data-i18n="amount_warn"></span>
+              <svg class="ic edit-ic"><use href="#i-edit"/></svg>
+            </button>
+            <button class="value-card" id="vcDate" type="button" data-field="due_date">
+              <span class="label" data-i18n="date_label"></span>
+              <span class="big2" id="rbDate"></span>
+              <span class="days" id="rbDays"></span>
+              <span class="conf"><span class="conf-bar"><i id="confDate"></i></span><em id="confDateTxt"></em></span>
+              <span class="warn" id="rbDateWarn" hidden data-i18n="date_warn"></span>
+              <svg class="ic edit-ic"><use href="#i-edit"/></svg>
+            </button>
+            <p class="note" id="rbConsequence"></p>
+          </div>
+
+          <form class="card stack fix" id="fixForm" hidden>
+            <h2 data-i18n="fix_title"></h2>
+            <label><span data-i18n="fix_amount"></span><input type="number" id="fixAmount" inputmode="decimal" step="0.01" min="0"></label>
+            <label><span data-i18n="fix_date"></span><input type="date" id="fixDate"></label>
+            <div class="btn-row">
+              <button class="btn primary" type="submit"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="save_btn"></span></button>
+              <button class="btn ghost" type="button" id="fixCancel" data-i18n="cancel"></button>
+            </div>
+          </form>
+
+          <div class="btn-row" id="ynRow">
+            <button class="btn primary" id="yesBtn" type="button"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="yes_btn"></span></button>
+            <button class="btn outline" id="noBtn" type="button"><svg class="ic"><use href="#i-x"/></svg><span data-i18n="no_btn"></span></button>
+          </div>
+          <button class="btn saffron mic-btn" id="micBtn" type="button">
+            <span class="mic-ring"><svg class="ic"><use href="#i-mic"/></svg></span>
+            <span id="micLabel"></span>
+            <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+          <p class="heard" id="heard" hidden></p>
+        </section>
+      </div>
+    </section>
+
+    <!-- EXPLAIN -->
+    <section class="screen" id="screen-explain" hidden>
+      <div class="row-between section-head">
+        <div>
+          <h1 id="exTitle"></h1>
+          <p class="lead" id="exSubtitle"></p>
+        </div>
+        <span class="pill" id="exPill"></span>
+      </div>
+
+      <div class="cols">
+        <div class="stack">
+          <div class="card stack">
+            <div class="player" id="player">
+              <button class="play" id="playBtn" type="button" aria-label="Play"><svg class="ic" id="playIc"><use href="#i-play"/></svg></button>
+              <div class="player-track"><i id="playProg"></i></div>
+              <span class="muted" data-i18n="listen"></span>
+            </div>
+            <p class="summary" id="exSummary"></p>
+            <h2 data-i18n="next_steps_title"></h2>
+            <ul id="exSteps" class="checklist"></ul>
+            <p class="muted small" data-i18n="disclaimer"></p>
+          </div>
+
+          <!-- Ask Kaaval Q&A Card -->
+          <div class="card stack ask-card" id="askCard">
+            <div class="card-head">
+              <h2><svg class="ic"><use href="#i-mic"/></svg><span data-i18n="ask_title"></span></h2>
+              <span class="tag-pill live-pill" data-i18n="ask_tag"></span>
+            </div>
+            <p class="muted small" data-i18n="ask_lead"></p>
+            <div class="suggested-chips" id="askChips"></div>
+            <div class="ask-chat" id="askChat"></div>
+            <form class="ask-form" id="askForm">
+              <button class="btn saffron icon-btn" id="askMicBtn" type="button" aria-label="Speak Question"><svg class="ic"><use href="#i-mic"/></svg></button>
+              <input type="text" id="askInput" class="ask-input" maxlength="300" placeholder="">
+              <button class="btn primary" id="askSendBtn" type="submit"><svg class="ic"><use href="#i-send"/></svg></button>
+            </form>
+            <small class="muted" data-i18n="ask_disclaimer"></small>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card countdown-card">
+            <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="ringFg"/></svg>
+              <div class="ring-center"><b id="ringNum">—</b><span id="ringLbl"></span></div></div>
+            <div class="countdown-info">
+              <span class="label" data-i18n="date_label"></span>
+              <strong id="exDue"></strong>
+              <span class="label" data-i18n="amount_label"></span>
+              <strong id="exAmount"></strong>
+            </div>
+          </div>
+
+          <!-- Official Website Visit / Pay Button -->
+          <a class="btn primary big-btn" id="exOfficialLink" target="_blank" rel="noopener" hidden>
+            <svg class="ic"><use href="#i-external"/></svg><span data-i18n="official_visit"></span>
+          </a>
+
+          <!-- Share with Family & Calendar Buttons -->
+          <div class="btn-row wrap">
+            <button class="btn outline" id="exShareBtn" type="button"><svg class="ic"><use href="#i-whatsapp"/></svg><span data-i18n="share_family"></span></button>
+            <button class="btn ghost small-btn" id="exCopyBtn" type="button"><svg class="ic"><use href="#i-copy"/></svg><span data-i18n="copy_text"></span></button>
+            <button class="btn outline" id="exCalendarBtn" type="button"><svg class="ic"><use href="#i-calendar"/></svg><span data-i18n="add_calendar"></span></button>
+          </div>
+
+          <div class="card human" id="humanCard" hidden>
+            <h2><svg class="ic"><use href="#i-alert"/></svg><span data-i18n="human_title"></span></h2>
+            <p data-i18n="human_desc"></p>
+            <div class="contact-list" id="contacts"></div>
+          </div>
+          <div class="card late" id="lateCard" hidden>
+            <h2 data-i18n="late_title"></h2><p data-i18n="late_body"></p>
+          </div>
+          <button class="btn saffron big-btn" id="remindBtn" type="button"><svg class="ic"><use href="#i-bell"/></svg><span data-i18n="remind_btn"></span></button>
+          <button class="btn primary big-btn" id="nextGuardBtn" type="button" hidden><span data-i18n="next_guard_btn"></span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- REMINDERS -->
+    <section class="screen" id="screen-reminders" hidden>
+      <div class="row-between section-head">
+        <div>
+          <h1 data-i18n="rem_title"></h1>
+          <p class="lead" data-i18n="rem_lead"></p>
+        </div>
+        <div class="btn-row wrap">
+          <button class="btn outline" id="remCalendarBtn" type="button"><svg class="ic"><use href="#i-calendar"/></svg><span data-i18n="add_calendar"></span></button>
+          <button class="btn outline" id="clearRemBtn" type="button"><svg class="ic"><use href="#i-trash"/></svg><span data-i18n="clear_rem"></span></button>
+        </div>
+      </div>
+      <div class="card"><ul id="reminderList" class="timeline"></ul></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="screen" id="screen-history" hidden>
+      <div class="row-between wrap">
+        <div>
+          <h1 data-i18n="history_title"></h1>
+          <p class="lead" data-i18n="history_lead"></p>
+        </div>
+        <div class="btn-row wrap">
+          <button class="btn primary" id="manualHistBtn" type="button"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="add_manual"></span></button>
+          <button class="btn outline" id="clearSamplesBtn" type="button"><svg class="ic"><use href="#i-trash"/></svg><span data-i18n="remove_samples"></span></button>
+          <button class="btn outline" id="clearDoneBtn" type="button"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="delete_completed"></span></button>
+        </div>
+      </div>
+      <div class="notice-grid" id="historyGrid"></div>
+    </section>
+
+    <!-- MANUAL ADD -->
+    <section class="screen" id="screen-manual" hidden>
+      <button class="link-back" id="manualBack" type="button"><svg class="ic"><use href="#i-back"/></svg><span data-i18n="cancel"></span></button>
+      <h1 data-i18n="manual_title"></h1>
+      <p class="lead" data-i18n="manual_lead"></p>
+      <form class="card stack" id="manualForm" style="max-width:560px">
+        <label><span data-i18n="manual_type"></span>
+          <select id="manType">
+            <option value="tneb_disconnection">Electricity Disconnection (TNEB / TANGEDCO)</option>
+            <option value="property_tax_demand">Property Tax Demand</option>
+            <option value="court_summons">Court Summons</option>
+            <option value="tehsildar_notice">Tahsildar Office Notice</option>
+            <option value="other">Other Government Notice</option>
+          </select>
+        </label>
+        <label><span data-i18n="manual_auth"></span><input id="manAuth" type="text" placeholder="e.g. TANGEDCO / Corporation"></label>
+        <div class="row-2">
+          <label><span data-i18n="amount_label"></span><input id="manAmount" type="number" step="0.01" min="0" placeholder="2780"></label>
+          <label><span data-i18n="date_label"></span><input id="manDate" type="date" required></label>
+        </div>
+        <label><span data-i18n="manual_note"></span><input id="manNote" type="text" placeholder="e.g. Bill #1234"></label>
+        <div class="btn-row">
+          <button class="btn primary" type="submit"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="manual_save"></span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SETTINGS & PROFILE + UPLOADED FILES -->
+    <section class="screen" id="screen-settings" hidden>
+      <h1 data-i18n="settings_title"></h1>
+      <p class="lead" data-i18n="settings_lead"></p>
+      <div class="cols">
+        <form class="card stack" id="profileForm">
+          <h2 data-i18n="profile_title"></h2>
+          <label><span data-i18n="prof_name"></span><input id="profName" type="text" placeholder="Muthu / முத்து"></label>
+          <label><span data-i18n="prof_phone"></span><input id="profPhone" type="tel" placeholder="+91 98765 43210"></label>
+          <label><span data-i18n="prof_city"></span><input id="profCity" type="text" placeholder="Chennai / Madurai"></label>
+          <label class="check-row"><input id="profNotify" type="checkbox"> <span data-i18n="prof_notify"></span></label>
+          <label class="check-row"><input id="profAutoSpeak" type="checkbox"> <span data-i18n="prof_autospeak"></span></label>
+          <div class="btn-row">
+            <button class="btn primary" type="submit"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="save"></span></button>
+            <button class="btn outline" id="testNotifBtn" type="button"><svg class="ic"><use href="#i-bell"/></svg><span data-i18n="test_notif"></span></button>
+          </div>
+        </form>
+        <div class="card stack">
+          <h2 data-i18n="files_title"></h2>
+          <p class="muted small" data-i18n="files_lead"></p>
+          <div id="filesList" class="stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACY POLICY -->
+    <section class="screen" id="screen-privacy" hidden>
+      <h1 data-i18n="privacy_title"></h1>
+      <p class="lead" data-i18n="privacy_lead"></p>
+      <div class="privacy-grid" id="privacyBody"></div>
+    </section>
+
+    <!-- HELP -->
+    <section class="screen" id="screen-help" hidden>
+      <h1 data-i18n="help_title"></h1>
+      <p class="lead" data-i18n="help_lead"></p>
+      <div class="contact-list big" id="helpContacts"></div>
+      <p class="muted small" data-i18n="help_note"></p>
+    </section>
+  </main>
+</div>
+
+<!-- Incoming call (reminder demo) -->
+<div class="call-overlay" id="callOverlay" hidden>
+  <div class="call-phone" role="dialog" aria-modal="true" aria-labelledby="callName">
+    <div class="call-top">
+      <span class="call-chip" id="callChannel"></span>
+      <div class="call-avatar"><svg class="ic"><use href="#i-shield"/></svg></div>
+      <h2 id="callName">காவல் · Kaaval</h2>
+      <p class="call-status" id="callStatus"></p>
+    </div>
+    <p class="call-script" id="callScript" hidden></p>
+    <div class="call-answer" id="callAnswer" hidden>
+      <div class="btn-row">
+        <button class="btn primary" type="button" data-answer="yes"><span data-i18n="paid_yes"></span></button>
+        <button class="btn outline light" type="button" data-answer="no"><span data-i18n="paid_no"></span></button>
+      </div>
+      <button class="btn saffron mic-btn" id="callMic" type="button"><span class="mic-ring"><svg class="ic"><use href="#i-mic"/></svg></span><span id="callMicLabel" data-i18n="call_mic"></span><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+      <p class="call-reply" id="callReply" hidden></p>
+    </div>
+    <div class="call-buttons" id="callRinging">
+      <button class="round decline" id="callDecline" type="button" aria-label="Decline"><svg class="ic"><use href="#i-phone"/></svg></button>
+      <button class="round accept" id="callAccept" type="button" aria-label="Accept"><svg class="ic"><use href="#i-phone"/></svg></button>
+    </div>
+    <button class="btn ghost light" id="callEnd" type="button" hidden data-i18n="call_end"></button>
+  </div>
+</div>
+
+<!-- First-time registration (Safe for judges & guests) -->
+<div class="call-overlay" id="regOverlay" hidden>
+  <form class="reg-card stack" id="regForm" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+    <div class="reg-head">
+      <div class="logo"><svg class="ic" style="stroke:#0F3D3E;stroke-width:2.2"><use href="#i-shield"/></svg></div>
+      <div>
+        <h2 id="regTitle" data-i18n="reg_title"></h2>
+        <p class="muted small" data-i18n="reg_lead"></p>
+      </div>
+    </div>
+    <label><span data-i18n="reg_name_opt"></span><input id="regName" type="text" placeholder="e.g. Vishnu / முத்து"></label>
+    <div class="row-2">
+      <label><span data-i18n="reg_lang"></span>
+        <select id="regLang">
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label><span data-i18n="reg_city_opt"></span><input id="regCity" type="text" placeholder="e.g. Chennai"></label>
+    </div>
+    <label class="check-row"><input id="regElder" type="checkbox"><span data-i18n="prof_elder"></span></label>
+    <div class="btn-row wrap">
+      <button class="btn primary" id="regSubmitBtn" type="submit"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="reg_btn"></span></button>
+      <button class="btn outline" id="regSkipBtn" type="button"><span data-i18n="reg_skip"></span></button>
+    </div>
+  </form>
+</div>
+
+<!-- In-App Confirmation Modal (Destructive actions) -->
+<div class="call-overlay" id="confirmOverlay" hidden>
+  <div class="reg-card stack confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="reg-head">
+      <div class="confirm-icon"><svg class="ic"><use href="#i-alert"/></svg></div>
+      <div>
+        <h2 id="confirmTitle"></h2>
+        <p class="muted" id="confirmDesc"></p>
+      </div>
+    </div>
+    <div class="btn-row confirm-actions">
+      <button class="btn outline" id="confirmCancelBtn" type="button" data-i18n="cancel"></button>
+      <button class="btn danger" id="confirmOkBtn" type="button" data-i18n="delete_btn"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/static/app.js?v=5"></script>
+</body>
+</html>

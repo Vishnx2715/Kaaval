@@ -1,0 +1,20 @@
+[
+  {
+    "file": "my_electricity_bill.jpg",
+    "expected": {
+      "notice_type": "tneb_disconnection",
+      "amount": 1234.50,
+      "due_date": "2026-01-15",
+      "risk": "medium"
+    }
+  },
+  {
+    "file": "court_notice.pdf",
+    "expected": {
+      "notice_type": "court_summons",
+      "amount": null,
+      "due_date": "2026-02-10",
+      "risk": "high"
+    }
+  }
+]
