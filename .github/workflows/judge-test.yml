@@ -1,0 +1,73 @@
+name: Judge test (docker compose, no keys)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docker-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Make sure no .env exists (judge setup)
+        run: |
+          if [ -f .env ]; then echo ".env is committed - REMOVE IT"; exit 1; fi
+          echo "No .env - good"
+
+      - name: Build and start
+        run: docker compose up --build -d
+
+      - name: Wait for app
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:8000/; then echo "App is up after $((i*3))s"; exit 0; fi
+            sleep 3
+          done
+          echo "App did not start"; docker compose ps; docker compose logs; exit 1
+
+      - name: Main screen loads
+        run: |
+          curl -sf http://localhost:8000/ -o index.html
+          grep -qi "kaaval" index.html && echo "Main screen OK"
+          curl -sf -o /dev/null http://localhost:8000/static/app.js && echo "app.js OK"
+          curl -sf -o /dev/null http://localhost:8000/static/style.css && echo "style.css OK"
+
+      - name: Status shows demo mode
+        run: |
+          curl -sf http://localhost:8000/api/status -o status.json
+          cat status.json; echo
+          python3 -c "import json;d=json.load(open('status.json'));assert d['demo_mode'] is True and d['extract'] is False, d;print('Demo mode OK')"
+
+      - name: Sample notice works end to end
+        run: |
+          curl -sf http://localhost:8000/api/samples -o samples.json
+          python3 -c "import json;ids=[s['id'] for s in json.load(open('samples.json'))];assert 'tax_sample_misread' in ids, ids;print('Samples OK', ids)"
+          curl -sf -F sample_id=tax_sample_misread http://localhost:8000/api/notices -o notice.json
+          NID=$(python3 -c "import json;print(json.load(open('notice.json'))['id'])")
+          python3 -c "import json;d=json.load(open('notice.json'));assert 'amount' in d['checks']['needs_confirm'], d['checks'];print('Read-back catch OK')"
+          curl -sf -X POST -H 'Content-Type: application/json' \
+            -d '{"amount":2780,"due_date":"2026-12-20","lang":"en"}' \
+            http://localhost:8000/api/notices/$NID/confirm -o confirm.json
+          python3 -c "import json;d=json.load(open('confirm.json'));assert d.get('explanation'), d;print('Confirm + explanation OK')"
+          curl -sf -X POST http://localhost:8000/api/notices/$NID/remind -o remind.json
+          python3 -c "import json;d=json.load(open('remind.json'));print('Reminders:', len(d.get('reminders', [])))"
+
+      - name: Photo upload without key gives a clean error (not a crash)
+        run: |
+          printf 'x' > test.jpg
+          CODE=$(curl -s -o out.json -w "%{http_code}" -F photo=@test.jpg http://localhost:8000/api/notices)
+          cat out.json; echo
+          if [ "$CODE" != "503" ]; then echo "Expected 503 key_not_set, got $CODE"; exit 1; fi
+          echo "Key-not-set handled OK"
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

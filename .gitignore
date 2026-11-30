@@ -16,6 +16,12 @@ data/
 !app/data/
 !app/data/**
 
+# Fixtures: keep .gitkeep but not real notice photos/PDFs
+fixtures/notices/*
+!fixtures/notices/.gitkeep
+fixtures/audio/*
+!fixtures/audio/.gitkeep
+
 # OS
 .DS_Store
 Thumbs.db
