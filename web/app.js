@@ -19,8 +19,44 @@ const icon = (name, cls = "ic") => {
 // ---------------------------------------------------------------- i18n
 const TA_MONTHS = ["ஜனவரி","பிப்ரவரி","மார்ச்","ஏப்ரல்","மே","ஜூன்","ஜூலை","ஆகஸ்ட்","செப்டம்பர்","அக்டோபர்","நவம்பர்","டிசம்பர்"];
 const EN_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const HI_MONTHS = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितम्बर","अक्तूबर","नवम्बर","दिसम्बर"];
+const TE_MONTHS = ["జనవరి","ఫిబ్రవరి","మార్చి","ఏప్రిల్","మే","జూన్","జూలై","ఆగస్టు","సెప్టెంబర్","అక్టోబర్","నవంబర్","డిసెంబర్"];
+const KN_MONTHS = ["ಜನವರಿ","ಫೆಬ್ರವರಿ","ಮಾರ್ಚ್","ಏಪ್ರಿಲ್","ಮೇ","ಜೂನ್","ಜುಲೈ","ಆಗಸ್ಟ್","ಸೆಪ್ಟೆಂಬರ್","ಅಕ್ಟೋಬರ್","ನವೆಂಬರ್","ಡಿಸೆಂಬರ್"];
+const ML_MONTHS = ["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"];
+const BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const MR_MONTHS = ["जानेवारी","फेब्रुवारी","मार्च","एप्रिल","मे","जून","जुलै","ऑगस्ट","सप्टेंबर","ऑक्टोबर","नोव्हेंबर","डिसेंबर"];
+const GU_MONTHS = ["જાન્યુઆરી","ફેબ્રુઆરી","માર્ચ","એપ્રિલ","મે","જૂન","જુલાઈ","ઑગસ્ટ","સપ્ટેમ્બર","ઑક્ટોબર","નવેમ્બર","ડિસેમ્બર"];
+const PA_MONTHS = ["ਜਨਵਰੀ","ਫ਼ਰਵਰੀ","ਮਾਰਚ","ਅਪ੍ਰੈਲ","ਮਈ","ਜੂਨ","ਜੁਲਾਈ","ਅਗਸਤ","ਸਤੰਬਰ","ਅਕਤੂਬਰ","ਨਵੰਬਰ","ਦਸੰਬਰ"];
+const OD_MONTHS = ["ଜାନୁଆରୀ","ଫେବ୍ରୁଆରୀ","ମାର୍ଚ୍ଚ","ଏପ୍ରିଲ","ମଇ","ଜୁନ","ଜୁଲାଇ","ଅଗଷ୍ଟ","ସେପ୍ଟେମ୍ବର","ଅକ୍ଟୋବର","ନଭେମ୍ବର","ଡିସେମ୍ବର"];
+
+const LANG_MONTHS = { ta: TA_MONTHS, en: EN_MONTHS, hi: HI_MONTHS, te: TE_MONTHS, kn: KN_MONTHS, ml: ML_MONTHS, bn: BN_MONTHS, mr: MR_MONTHS, gu: GU_MONTHS, pa: PA_MONTHS, od: OD_MONTHS };
+
+// All supported UI languages with their display names and BCP-47 locale
+const LANG_META = {
+  ta: { name: "தமிழ்", bcp47: "ta-IN", tts: true },
+  hi: { name: "हिंदी", bcp47: "hi-IN", tts: true },
+  te: { name: "తెలుగు", bcp47: "te-IN", tts: true },
+  kn: { name: "ಕನ್ನಡ", bcp47: "kn-IN", tts: true },
+  ml: { name: "മലയാളം", bcp47: "ml-IN", tts: true },
+  bn: { name: "বাংলা", bcp47: "bn-IN", tts: true },
+  mr: { name: "मराठी", bcp47: "mr-IN", tts: true },
+  gu: { name: "ગુજરાતી", bcp47: "gu-IN", tts: true },
+  pa: { name: "ਪੰਜਾਬੀ", bcp47: "pa-IN", tts: true },
+  od: { name: "ଓଡ଼ିଆ", bcp47: "or-IN", tts: true },
+  en: { name: "English", bcp47: "en-IN", tts: true },
+};
+
 const TYPE_LABELS = {
   ta: { tneb_disconnection: "மின் இணைப்பு துண்டிப்பு அறிவிப்பு", property_tax_demand: "சொத்து வரி கேட்பு அறிவிப்பு", court_summons: "நீதிமன்ற அழைப்பாணை", tehsildar_notice: "வட்டாட்சியர் அலுவலக அறிவிப்பு", other: "அரசு அறிவிப்பு" },
+  hi: { tneb_disconnection: "बिजली कटौती नोटिस", property_tax_demand: "संपत्ति कर मांग", court_summons: "न्यायालय समन", tehsildar_notice: "तहसीलदार कार्यालय नोटिस", other: "सरकारी नोटिस" },
+  te: { tneb_disconnection: "విద్యుత్ కనెక్షన్ విచ్ఛిన్న నోటీసు", property_tax_demand: "ఆస్తి పన్ను డిమాండ్", court_summons: "న్యాయస్థాన సమన్లు", tehsildar_notice: "తహశీల్దార్ కార్యాలయ నోటీసు", other: "ప్రభుత్వ నోటీసు" },
+  kn: { tneb_disconnection: "ವಿದ್ಯುತ್ ಸಂಪರ್ಕ ತಡೆ ನೋಟಿಸ್", property_tax_demand: "ಆಸ್ತಿ ತೆರಿಗೆ ಬೇಡಿಕೆ", court_summons: "ನ್ಯಾಯಾಲಯ ಸಮನ್ಸ್", tehsildar_notice: "ತಹಸೀಲ್ದಾರ್ ಕಚೇರಿ ನೋಟಿಸ್", other: "ಸರ್ಕಾರಿ ನೋಟಿಸ್" },
+  ml: { tneb_disconnection: "വൈദ്യുതി വിച്ഛേദന നോട്ടീസ്", property_tax_demand: "വസ്തു നികുതി ഡിമാൻഡ്", court_summons: "കോടതി സമൻസ്", tehsildar_notice: "തഹസിൽദാർ ഓഫീസ് നോട്ടീസ്", other: "സർക്കാർ നോട്ടീസ്" },
+  bn: { tneb_disconnection: "বিদ্যুৎ সংযোগ বিচ্ছিন্ন নোটিশ", property_tax_demand: "সম্পত্তি কর দাবি", court_summons: "আদালত সমন", tehsildar_notice: "তহসিলদার কার্যালয় নোটিশ", other: "সরকারি নোটিশ" },
+  mr: { tneb_disconnection: "वीज जोडणी तोडण्याची नोटीस", property_tax_demand: "मालमत्ता कर मागणी", court_summons: "न्यायालय समन", tehsildar_notice: "तहसीलदार कार्यालय नोटीस", other: "सरकारी नोटीस" },
+  gu: { tneb_disconnection: "વીજ જોડાણ વિચ્છેદ નોટિસ", property_tax_demand: "મિલ્કત વેરો માગ", court_summons: "અદાલત સમન", tehsildar_notice: "તહેસિલદાર કચેરી નોટિસ", other: "સરકારી નોટિસ" },
+  pa: { tneb_disconnection: "ਬਿਜਲੀ ਕੁਨੈਕਸ਼ਨ ਕੱਟਣ ਦਾ ਨੋਟਿਸ", property_tax_demand: "ਜਾਇਦਾਦ ਟੈਕਸ ਮੰਗ", court_summons: "ਅਦਾਲਤ ਸੰਮਨ", tehsildar_notice: "ਤਹਿਸੀਲਦਾਰ ਦਫ਼ਤਰ ਨੋਟਿਸ", other: "ਸਰਕਾਰੀ ਨੋਟਿਸ" },
+  od: { tneb_disconnection: "ବିଦ୍ୟୁତ ସଂଯୋଗ ବିଚ୍ଛେଦ ନୋଟିସ", property_tax_demand: "ସ୍ଥାବର ସଂପତ୍ତି କର ଦାବି", court_summons: "ନ୍ୟାୟାଳୟ ସମନ", tehsildar_notice: "ତହଶିଲଦାର ଅଫିସ ନୋଟିସ", other: "ସରକାରୀ ନୋଟିସ" },
   en: { tneb_disconnection: "Electricity Disconnection Notice", property_tax_demand: "Property Tax Demand", court_summons: "Court Summons", tehsildar_notice: "Tahsildar Office Notice", other: "Government Notice" },
 };
 const SAMPLE_EN = { tneb_sample: "Electricity notice (sample)", tax_sample_misread: "Property tax (sample · misread)", court_sample: "Court summons (sample)" };
@@ -217,12 +253,233 @@ const ERRORS = {
   },
 };
 
+// All non-ta/non-en languages share English error messages (fallback)
+["hi","te","kn","ml","bn","mr","gu","pa","od"].forEach(l => { ERRORS[l] = ERRORS.en; });
+
+// Non-ta/non-en translations — UI strings translated into each language.
+// These extend the English strings, overriding keys that have localized versions.
+// Keys not listed here fall back gracefully to English via t().
+const _LANG_EXTRAS = {
+  hi: {
+    nav_home: "होम", nav_history: "मेरे नोटिस", nav_reminders: "रिमाइंडर", nav_help: "मानव सहायता",
+    nav_settings: "प्रोफ़ाइल और सेटिंग्स", nav_privacy: "गोपनीयता नीति",
+    reg_title: "काावल में आपका स्वागत है", reg_lead: "सरकारी पत्रों का आपका सरल संरक्षक।",
+    reg_name_opt: "आपका नाम (वैकल्पिक)", reg_city_opt: "शहर / जिला (वैकल्पिक)",
+    reg_lang: "पसंदीदा भाषा", reg_btn: "शुरू करें", reg_skip: "अतिथि के रूप में जारी रखें",
+    home_title: "डरावना पत्र मिला? काावल को दिखाएँ।",
+    home_lead: "पत्र की फ़ोटो लें। काावल उसे पढ़ेगा, सरल भाषा में समझाएगा और समय सीमा से पहले याद दिलाएगा।",
+    photo_cta: "नोटिस की फ़ोटो लें", try_sample: "नमूना देखें",
+    drop_title: "यहाँ फ़ोटो छोड़ें या चुनें", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB तक",
+    photo_hint: "अच्छी रोशनी में, पूरा पत्र दिखे", photo_nokey: "फ़ोटो पढ़ने के लिए Gemini key चाहिए। नीचे नमूना आज़माएँ",
+    demo_card_title: "नमूना नोटिस आज़माएँ",
+    demo_card_lead: "API key नहीं है, इसलिए फ़ोटो पढ़ना बंद है। ये नमूने पूरा फ़्लो दिखाते हैं।",
+    demo_try_link: "डेमो नोटिस आज़माएँ", try_sample_btn: "नमूना आज़माएँ",
+    scan_title: "नोटिस पढ़ रहा हूँ…", scan_note: "इसमें कुछ सेकंड लगेंगे।",
+    scan_1: "फ़ोटो सीधी कर रहा हूँ", scan_2: "टेक्स्ट पढ़ रहा हूँ", scan_3: "राशि खोज रहा हूँ", scan_4: "अंतिम तिथि खोज रहा हूँ",
+    rb_title: "क्या यह सही है?", rb_lead: "मूल्य छूकर देखें कि यह पत्र में कहाँ था। गलत हो तो सुधारें।",
+    speaking: "काावल बोल रहा है…", amount_label: "राशि", date_label: "अंतिम तिथि",
+    amount_warn: "मैं इसे स्पष्ट नहीं पढ़ सका। कृपया पत्र देखकर पुष्टि करें।", date_warn: "तिथि अनिश्चित लगती है।",
+    yes_btn: "हाँ, सही है", no_btn: "नहीं, गलत है",
+    remind_btn: "रिमाइंडर सेट करें", days_left: "दिन बचे", days_left_1: "दिन बचा", today: "आज अंतिम दिन", overdue: "दिन बीत गए",
+    history_title: "मेरे नोटिस", history_lead: "काावल ने जो नोटिस पढ़े।",
+    confirmed: "पुष्टि हो गई", pending: "जाँच करना है", sample: "नमूना",
+    help_title: "मानव सहायता", help_lead: "कुछ पत्रों के लिए इंसान की ज़रूरत है। ये सेवाएँ मुफ़्त में मदद करती हैं।",
+    ask_title: "काावल से पूछें", ask_placeholder: "सवाल पूछें... (जैसे: कहाँ जमा करें?)",
+    disclaimer: "यह कानूनी सलाह नहीं है। निर्णय आपका है।",
+    save: "सहेजें", cancel: "रद्द करें", delete_btn: "हटाएँ", completed_badge: "हो गया",
+    history_empty_title: "अभी कोई नोटिस नहीं", history_empty_desc: "कोई सरकारी नोटिस फ़ोटो लें या नमूना आज़माएँ।",
+    rem_empty_title: "कोई रिमाइंडर नहीं", rem_empty_desc: "नोटिस की पुष्टि करें और रिमाइंडर सेट करें।", rem_empty_action: "नोटिस पढ़ें", rem_empty_action_demo: "नमूना आज़माएँ",
+  },
+  te: {
+    nav_home: "హోమ్", nav_history: "నా నోటీసులు", nav_reminders: "రిమైండర్లు", nav_help: "మానవ సహాయం",
+    nav_settings: "ప్రొఫైల్ & సెట్టింగ్స్", nav_privacy: "గోప్యతా విధానం",
+    reg_title: "కావల్‌కు స్వాగతం", reg_lead: "ప్రభుత్వ పత్రాలకు మీ సులభమైన రక్షకుడు.",
+    reg_name_opt: "మీ పేరు (ఐచ్ఛికం)", reg_city_opt: "నగరం / జిల్లా (ఐచ్ఛికం)",
+    reg_lang: "ఇష్టమైన భాష", reg_btn: "ప్రారంభించండి", reg_skip: "అతిథిగా కొనసాగండి",
+    home_title: "భయంకరమైన లేఖ వచ్చిందా? కావల్‌కు చూపించండి.",
+    home_lead: "లేఖ ఫోటో తీయండి. కావల్ చదివి, సులభ పదాలలో వివరిస్తుంది, గడువుకు ముందు గుర్తు చేస్తుంది.",
+    photo_cta: "నోటీసు ఫోటో తీయండి", try_sample: "నమూనా చూడండి",
+    drop_title: "ఇక్కడ ఫోటో వేయండి లేదా ఎంచుకోండి", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB వరకు",
+    photo_hint: "మంచి వెలుతురులో, పూర్తి లేఖ కనిపించేలా తీయండి",
+    scan_title: "నోటీసు చదువుతున్నాను…", scan_note: "కొన్ని సెకన్లు పడుతుంది.",
+    scan_1: "ఫోటో సరిచేస్తున్నాను", scan_2: "వచనం చదువుతున్నాను", scan_3: "మొత్తం వెతుకుతున్నాను", scan_4: "చివరి తేదీ వెతుకుతున్నాను",
+    rb_title: "ఇది సరైనదేనా?", amount_label: "మొత్తం", date_label: "చివరి తేదీ",
+    yes_btn: "అవును, సరైనది", no_btn: "కాదు, తప్పు",
+    remind_btn: "రిమైండర్ సెట్ చేయండి", days_left: "రోజులు మిగిలాయి", days_left_1: "రోజు మిగిలింది", today: "ఈరోజే చివరి రోజు", overdue: "రోజులు గడిచాయి",
+    history_title: "నా నోటీసులు", confirmed: "ధృవీకరించబడింది", pending: "తనిఖీ అవసరం", sample: "నమూనా",
+    save: "సేవ్ చేయండి", cancel: "రద్దు చేయండి", delete_btn: "తొలగించండి", completed_badge: "పూర్తైంది",
+    history_empty_title: "ఇంకా నోటీసులు లేవు", history_empty_desc: "ప్రభుత్వ నోటీసు ఫోటో తీయండి లేదా నమూనా ప్రయత్నించండి.",
+    rem_empty_title: "రిమైండర్లు లేవు", rem_empty_desc: "నోటీసు నిర్ధారించి రిమైండర్లు సెట్ చేయండి.", rem_empty_action: "నోటీసు చదవండి", rem_empty_action_demo: "నమూనా ప్రయత్నించండి",
+    disclaimer: "ఇది చట్టపరమైన సలహా కాదు. నిర్ణయం మీది.",
+  },
+  kn: {
+    nav_home: "ಮುಖಪುಟ", nav_history: "ನನ್ನ ನೋಟಿಸ್‌ಗಳು", nav_reminders: "ರಿಮೈಂಡರ್‌ಗಳು", nav_help: "ಮಾನವ ಸಹಾಯ",
+    nav_settings: "ಪ್ರೊಫೈಲ್ & ಸೆಟ್ಟಿಂಗ್‌ಗಳು", nav_privacy: "ಗೌಪ್ಯತಾ ನೀತಿ",
+    reg_title: "ಕಾವಲ್‌ಗೆ ಸ್ವಾಗತ", reg_lead: "ಸರ್ಕಾರಿ ಪತ್ರಗಳಿಗೆ ನಿಮ್ಮ ಸರಳ ರಕ್ಷಕ.",
+    reg_name_opt: "ನಿಮ್ಮ ಹೆಸರು (ಐಚ್ಛಿಕ)", reg_city_opt: "ನಗರ / ಜಿಲ್ಲೆ (ಐಚ್ಛಿಕ)",
+    reg_lang: "ಆದ್ಯತೆಯ ಭಾಷೆ", reg_btn: "ಪ್ರಾರಂಭಿಸಿ", reg_skip: "ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ",
+    home_title: "ಭಯಾನಕ ಪತ್ರ ಬಂದಿತೇ? ಕಾವಲ್‌ಗೆ ತೋರಿಸಿ.",
+    home_lead: "ಪತ್ರದ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಕಾವಲ್ ಓದಿ, ಸರಳ ಮಾತಿನಲ್ಲಿ ವಿವರಿಸಿ, ಗಡುವಿನ ಮೊದಲು ನೆನಪಿಸುತ್ತದೆ.",
+    photo_cta: "ನೋಟಿಸ್ ಫೋಟೋ ತೆಗೆಯಿರಿ", try_sample: "ಮಾದರಿ ನೋಡಿ",
+    drop_title: "ಇಲ್ಲಿ ಫೋಟೋ ಹಾಕಿ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿ", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB ವರೆಗೆ",
+    photo_hint: "ಉತ್ತಮ ಬೆಳಕಿನಲ್ಲಿ, ಇಡೀ ಪತ್ರ ಕಾಣಿಸುವಂತೆ ತೆಗೆಯಿರಿ",
+    scan_title: "ನೋಟಿಸ್ ಓದುತ್ತಿದ್ದೇನೆ…", scan_note: "ಕೆಲವು ಸೆಕೆಂಡ್‌ಗಳು ತಗಲುತ್ತದೆ.",
+    scan_1: "ಫೋಟೋ ಸರಿಪಡಿಸುತ್ತಿದ್ದೇನೆ", scan_2: "ಪಠ್ಯ ಓದುತ್ತಿದ್ದೇನೆ", scan_3: "ಮೊತ್ತ ಹುಡುಕುತ್ತಿದ್ದೇನೆ", scan_4: "ಅಂತಿಮ ದಿನಾಂಕ ಹುಡುಕುತ್ತಿದ್ದೇನೆ",
+    rb_title: "ಇದು ಸರಿಯೇ?", amount_label: "ಮೊತ್ತ", date_label: "ಅಂತಿಮ ದಿನಾಂಕ",
+    yes_btn: "ಹೌದು, ಸರಿ", no_btn: "ಇಲ್ಲ, ತಪ್ಪು",
+    remind_btn: "ರಿಮೈಂಡರ್ ಹೊಂದಿಸಿ", days_left: "ದಿನಗಳು ಉಳಿದಿದೆ", days_left_1: "ದಿನ ಉಳಿದಿದೆ", today: "ಇಂದೇ ಕೊನೆ", overdue: "ದಿನ ಮೀರಿದೆ",
+    history_title: "ನನ್ನ ನೋಟಿಸ್‌ಗಳು", confirmed: "ದೃಢಪಡಿಸಲಾಗಿದೆ", pending: "ಪರಿಶೀಲಿಸಬೇಕು", sample: "ಮಾದರಿ",
+    save: "ಉಳಿಸಿ", cancel: "ರದ್ದು", delete_btn: "ಅಳಿಸಿ", completed_badge: "ಮುಗಿದಿದೆ",
+    history_empty_title: "ಇನ್ನೂ ನೋಟಿಸ್‌ಗಳಿಲ್ಲ", history_empty_desc: "ಸರ್ಕಾರಿ ನೋಟಿಸ್ ಫೋಟೋ ತೆಗೆಯಿರಿ ಅಥವಾ ಮಾದರಿ ಪ್ರಯತ್ನಿಸಿ.",
+    rem_empty_title: "ರಿಮೈಂಡರ್‌ಗಳಿಲ್ಲ", rem_empty_desc: "ನೋಟಿಸ್ ದೃಢಪಡಿಸಿ ರಿಮೈಂಡರ್ ಹೊಂದಿಸಿ.", rem_empty_action: "ನೋಟಿಸ್ ಓದಿ", rem_empty_action_demo: "ಮಾದರಿ ಪ್ರಯತ್ನಿಸಿ",
+    disclaimer: "ಇದು ಕಾನೂನು ಸಲಹೆ ಅಲ್ಲ. ನಿರ್ಧಾರ ನಿಮ್ಮದು.",
+  },
+  ml: {
+    nav_home: "ഹോം", nav_history: "എന്റെ നോട്ടീസുകൾ", nav_reminders: "റിമൈൻഡറുകൾ", nav_help: "മാനുഷ സഹായം",
+    nav_settings: "പ്രൊഫൈൽ & ക്രമീകരണം", nav_privacy: "സ്വകാര്യതാ നയം",
+    reg_title: "കാവലിലേക്ക് സ്വാഗതം", reg_lead: "സർക്കാർ കത്തുകളുടെ ലളിതമായ കാവൽക്കാരൻ.",
+    reg_name_opt: "നിങ്ങളുടെ പേര് (ഓപ്ഷണൽ)", reg_city_opt: "നഗരം / ജില്ല (ഓപ്ഷണൽ)",
+    reg_lang: "ഇഷ്ടമുള്ള ഭാഷ", reg_btn: "ആരംഭിക്കുക", reg_skip: "അതിഥിയായി തുടരുക",
+    home_title: "ഭീതിദമായ കത്ത് കിട്ടിയോ? കാവലിനെ കാണിക്കൂ.",
+    home_lead: "കത്തിന്റെ ഫോട്ടോ എടുക്കൂ. കാവൽ വായിച്ച്, ലളിതമായ ഭാഷയിൽ വ്യക്തമാക്കി, അവസാന തീയതിക്ക് മുൻപ് ഓർമ്മിപ്പിക്കും.",
+    photo_cta: "നോട്ടീസ് ഫോട്ടോ എടുക്കൂ", try_sample: "സാമ്പിൾ കാണൂ",
+    drop_title: "ഇവിടെ ഫോട്ടോ ഇടൂ അല്ലെങ്കിൽ തിരഞ്ഞെടുക്കൂ", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB വരെ",
+    photo_hint: "നല്ല വെളിച്ചത്തിൽ, പൂർണ്ണ കത്ത് കാണുന്ന രീതിയിൽ",
+    scan_title: "നോട്ടീസ് വായിക്കുന്നു…", scan_note: "ഇതിന് കുറച്ച് സെക്കൻഡ് വേണ്ടി വരും.",
+    scan_1: "ഫോട്ടോ ശരിയാക്കുന്നു", scan_2: "ടെക്സ്റ്റ് വായിക്കുന്നു", scan_3: "തുക കണ്ടെത്തുന്നു", scan_4: "അവസാന തീയതി കണ്ടെത്തുന്നു",
+    rb_title: "ഇത് ശരിയാണോ?", amount_label: "തുക", date_label: "അവസാന തീയതി",
+    yes_btn: "അതെ, ശരിയാണ്", no_btn: "ഇല്ല, തെറ്റാണ്",
+    remind_btn: "റിമൈൻഡർ സജ്ജമാക്കൂ", days_left: "ദിവസം ബാക്കി", days_left_1: "ദിവസം ബാക്കി", today: "ഇന്ന് അവസാന ദിനം", overdue: "ദിവസം കഴിഞ്ഞു",
+    history_title: "എന്റെ നോട്ടീസുകൾ", confirmed: "സ്ഥിരീകരിച്ചു", pending: "പരിശോധിക്കണം", sample: "സാമ്പിൾ",
+    save: "സേവ് ചെയ്യൂ", cancel: "റദ്ദാക്കൂ", delete_btn: "ഇല്ലാതാക്കൂ", completed_badge: "പൂർത്തിയായി",
+    history_empty_title: "ഇനിയും നോട്ടീസുകൾ ഇല്ല", history_empty_desc: "ഒരു സർക്കാർ നോട്ടീസ് ഫോട്ടോ എടുക്കൂ അല്ലെങ്കിൽ സാമ്പിൾ ശ്രമിക്കൂ.",
+    rem_empty_title: "റിമൈൻഡറുകൾ ഇല്ല", rem_empty_desc: "നോട്ടീസ് സ്ഥിരീകരിച്ച് റിമൈൻഡർ സജ്ജമാക്കൂ.", rem_empty_action: "നോട്ടീസ് വായിക്കൂ", rem_empty_action_demo: "സാമ്പിൾ ശ്രമിക്കൂ",
+    disclaimer: "ഇത് നിയമ ഉപദേശം അല്ല. തീരുമാനം നിങ്ങളുടേതാണ്.",
+  },
+  bn: {
+    nav_home: "হোম", nav_history: "আমার নোটিশ", nav_reminders: "রিমাইন্ডার", nav_help: "মানবিক সাহায্য",
+    nav_settings: "প্রোফাইল ও সেটিংস", nav_privacy: "গোপনীয়তা নীতি",
+    reg_title: "কাভালে স্বাগতম", reg_lead: "সরকারি চিঠির আপনার সরল রক্ষক।",
+    reg_name_opt: "আপনার নাম (ঐচ্ছিক)", reg_city_opt: "শহর / জেলা (ঐচ্ছিক)",
+    reg_lang: "পছন্দের ভাষা", reg_btn: "শুরু করুন", reg_skip: "অতিথি হিসাবে চালিয়ে যান",
+    home_title: "ভয়ের চিঠি এসেছে? কাভালকে দেখান।",
+    home_lead: "চিঠির ছবি তুলুন। কাভাল পড়বে, সহজ কথায় বুঝিয়ে বলবে এবং সময়সীমার আগে মনে করিয়ে দেবে।",
+    photo_cta: "নোটিশের ছবি তুলুন", try_sample: "নমুনা দেখুন",
+    drop_title: "এখানে ছবি রাখুন অথবা বেছে নিন", drop_sub: "JPG, PNG, HEIC, PDF · ১৫ MB পর্যন্ত",
+    photo_hint: "ভালো আলোতে, পুরো চিঠি দেখা যাচ্ছে এমনভাবে তুলুন",
+    scan_title: "নোটিশ পড়ছি…", scan_note: "কয়েক সেকেন্ড লাগবে।",
+    scan_1: "ছবি ঠিক করছি", scan_2: "লেখা পড়ছি", scan_3: "পরিমাণ খুঁজছি", scan_4: "শেষ তারিখ খুঁজছি",
+    rb_title: "এটা কি সঠিক?", amount_label: "পরিমাণ", date_label: "শেষ তারিখ",
+    yes_btn: "হ্যাঁ, সঠিক", no_btn: "না, ভুল",
+    remind_btn: "রিমাইন্ডার সেট করুন", days_left: "দিন বাকি", days_left_1: "দিন বাকি", today: "আজই শেষ দিন", overdue: "দিন পেরিয়ে গেছে",
+    history_title: "আমার নোটিশ", confirmed: "নিশ্চিত হয়েছে", pending: "যাচাই করতে হবে", sample: "নমুনা",
+    save: "সংরক্ষণ করুন", cancel: "বাতিল করুন", delete_btn: "মুছুন", completed_badge: "সম্পন্ন",
+    history_empty_title: "এখনো কোনো নোটিশ নেই", history_empty_desc: "একটি সরকারি নোটিশের ছবি তুলুন অথবা নমুনা চেষ্টা করুন।",
+    rem_empty_title: "কোনো রিমাইন্ডার নেই", rem_empty_desc: "নোটিশ নিশ্চিত করুন এবং রিমাইন্ডার সেট করুন।", rem_empty_action: "নোটিশ পড়ুন", rem_empty_action_demo: "নমুনা চেষ্টা করুন",
+    disclaimer: "এটি আইনি পরামর্শ নয়। সিদ্ধান্ত আপনার।",
+  },
+  mr: {
+    nav_home: "मुख्यपृष्ठ", nav_history: "माझ्या नोटिसा", nav_reminders: "रिमाइंडर", nav_help: "मानवी मदत",
+    nav_settings: "प्रोफाइल आणि सेटिंग्ज", nav_privacy: "गोपनीयता धोरण",
+    reg_title: "काावलमध्ये आपले स्वागत आहे", reg_lead: "सरकारी पत्रांसाठी आपला साधा संरक्षक.",
+    reg_name_opt: "तुमचे नाव (ऐच्छिक)", reg_city_opt: "शहर / जिल्हा (ऐच्छिक)",
+    reg_lang: "आवडती भाषा", reg_btn: "सुरू करा", reg_skip: "पाहुणे म्हणून सुरू ठेवा",
+    home_title: "भयावह पत्र आले? काावलला दाखवा.",
+    home_lead: "पत्राचा फोटो घ्या. काावल वाचेल, साध्या शब्दांत समजावेल आणि अंतिम मुदतीआधी आठवण करून देईल.",
+    photo_cta: "नोटीसचा फोटो घ्या", try_sample: "नमुना पाहा",
+    drop_title: "इथे फोटो टाका किंवा निवडा", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB पर्यंत",
+    photo_hint: "चांगल्या प्रकाशात, पूर्ण पत्र दिसेल असा",
+    scan_title: "नोटीस वाचत आहे…", scan_note: "काही सेकंद लागतील.",
+    scan_1: "फोटो व्यवस्थित करत आहे", scan_2: "मजकूर वाचत आहे", scan_3: "रक्कम शोधत आहे", scan_4: "अंतिम तारीख शोधत आहे",
+    rb_title: "हे बरोबर आहे का?", amount_label: "रक्कम", date_label: "अंतिम तारीख",
+    yes_btn: "हो, बरोबर आहे", no_btn: "नाही, चुकीचे आहे",
+    remind_btn: "रिमाइंडर सेट करा", days_left: "दिवस शिल्लक", days_left_1: "दिवस शिल्लक", today: "आज शेवटचा दिवस", overdue: "दिवस उलटले",
+    history_title: "माझ्या नोटिसा", confirmed: "पुष्टी झाली", pending: "तपासणे बाकी", sample: "नमुना",
+    save: "जतन करा", cancel: "रद्द करा", delete_btn: "हटवा", completed_badge: "पूर्ण झाले",
+    history_empty_title: "अजून नोटिसा नाहीत", history_empty_desc: "एखाद्या सरकारी नोटीसचा फोटो घ्या किंवा नमुना वापरून पाहा.",
+    rem_empty_title: "रिमाइंडर नाहीत", rem_empty_desc: "नोटीसची पुष्टी करा आणि रिमाइंडर सेट करा.", rem_empty_action: "नोटीस वाचा", rem_empty_action_demo: "नमुना वापरून पाहा",
+    disclaimer: "हे कायदेशीर सल्ला नाही. निर्णय तुमचा आहे.",
+  },
+  gu: {
+    nav_home: "હોમ", nav_history: "મારા નોટિસ", nav_reminders: "રિમાઇન્ડર", nav_help: "માનવ સહાય",
+    nav_settings: "પ્રોફાઇલ અને સેટિંગ્સ", nav_privacy: "ગોપનીયતા નીતિ",
+    reg_title: "કાવલમાં આપનું સ્વાગત છે", reg_lead: "સરકારી પત્રો માટે આપનો સરળ રક્ષક.",
+    reg_name_opt: "તમારું નામ (વૈકલ્પિક)", reg_city_opt: "શહેર / જિલ્લો (વૈકલ્પિક)",
+    reg_lang: "પસંદીદા ભાષા", reg_btn: "શરૂ કરો", reg_skip: "મહેમાન તરીકે ચાલુ રાખો",
+    home_title: "ડરામણો પત્ર આવ્યો? કાવલને બતાવો.",
+    home_lead: "પત્રનો ફોટો લો. કાવલ વાંચશે, સરળ ભાષામાં સમજાવશે અને છેલ્લી તારીખ પહેલા યાદ કરાવશે.",
+    photo_cta: "નોટિસનો ફોટો લો", try_sample: "નમૂનો જુઓ",
+    drop_title: "અહીં ફોટો નાખો અથવા પસંદ કરો", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB સુધી",
+    photo_hint: "સારા પ્રકાશમાં, આખો પત્ર દેખાય તેમ",
+    scan_title: "નોટિસ વાંચી રહ્યો છું…", scan_note: "થોડી સેકન્ડ લાગશે.",
+    scan_1: "ફોટો ઠીક કરી રહ્યો છું", scan_2: "ટેક્સ્ટ વાંચી રહ્યો છું", scan_3: "રકમ શોધી રહ્યો છું", scan_4: "છેલ્લી તારીખ શોધી રહ્યો છું",
+    rb_title: "આ સાચું છે?", amount_label: "રકમ", date_label: "છેલ્લી તારીખ",
+    yes_btn: "હા, સાચું", no_btn: "ના, ખોટું",
+    remind_btn: "રિમાઇન્ડર સેટ કરો", days_left: "દિવસ બાકી", days_left_1: "દિવસ બાકી", today: "આજે છેલ્લો દિવસ", overdue: "દિવસ વીતી ગયા",
+    history_title: "મારા નોટિસ", confirmed: "પુષ્ટિ થઈ", pending: "તપાસ બાકી", sample: "નમૂનો",
+    save: "સાચવો", cancel: "રદ કરો", delete_btn: "ભૂંસો", completed_badge: "પૂર્ણ",
+    history_empty_title: "હજી કોઈ નોટિસ નથી", history_empty_desc: "સરકારી નોટિસ ફોટો લો અથવા નમૂનો અજમાવો.",
+    rem_empty_title: "કોઈ રિમાઇન્ડર નથી", rem_empty_desc: "નોટિસ કન્ફર્મ કરો અને રિમાઇન્ડર સેટ કરો.", rem_empty_action: "નોટિસ વાંચો", rem_empty_action_demo: "નમૂનો અજમાવો",
+    disclaimer: "આ કાનૂની સલાહ નથી. નિર્ણય આપનો છે.",
+  },
+  pa: {
+    nav_home: "ਘਰ", nav_history: "ਮੇਰੇ ਨੋਟਿਸ", nav_reminders: "ਰਿਮਾਈਂਡਰ", nav_help: "ਮਨੁੱਖੀ ਮਦਦ",
+    nav_settings: "ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਸੈਟਿੰਗਾਂ", nav_privacy: "ਗੋਪਨੀਯਤਾ ਨੀਤੀ",
+    reg_title: "ਕਾਵਲ ਵਿੱਚ ਜੀ ਆਇਆਂ", reg_lead: "ਸਰਕਾਰੀ ਪੱਤਰਾਂ ਲਈ ਤੁਹਾਡਾ ਸਰਲ ਰਖਵਾਲਾ।",
+    reg_name_opt: "ਤੁਹਾਡਾ ਨਾਮ (ਵਿਕਲਪਿਕ)", reg_city_opt: "ਸ਼ਹਿਰ / ਜ਼ਿਲ੍ਹਾ (ਵਿਕਲਪਿਕ)",
+    reg_lang: "ਪਸੰਦੀਦਾ ਭਾਸ਼ਾ", reg_btn: "ਸ਼ੁਰੂ ਕਰੋ", reg_skip: "ਮਹਿਮਾਨ ਵਜੋਂ ਜਾਰੀ ਰੱਖੋ",
+    home_title: "ਡਰਾਉਣਾ ਪੱਤਰ ਆਇਆ? ਕਾਵਲ ਨੂੰ ਦਿਖਾਓ।",
+    home_lead: "ਪੱਤਰ ਦੀ ਫੋਟੋ ਲਓ। ਕਾਵਲ ਪੜ੍ਹੇਗਾ, ਸਰਲ ਭਾਸ਼ਾ ਵਿੱਚ ਸਮਝਾਏਗਾ ਅਤੇ ਆਖਰੀ ਤਾਰੀਖ ਤੋਂ ਪਹਿਲਾਂ ਯਾਦ ਦਿਵਾਏਗਾ।",
+    photo_cta: "ਨੋਟਿਸ ਦੀ ਫੋਟੋ ਲਓ", try_sample: "ਨਮੂਨਾ ਦੇਖੋ",
+    drop_title: "ਇੱਥੇ ਫੋਟੋ ਪਾਓ ਜਾਂ ਚੁਣੋ", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB ਤੱਕ",
+    photo_hint: "ਚੰਗੀ ਰੋਸ਼ਨੀ ਵਿੱਚ, ਪੂਰਾ ਪੱਤਰ ਦਿਖਾਈ ਦੇਣਾ ਚਾਹੀਦਾ ਹੈ",
+    scan_title: "ਨੋਟਿਸ ਪੜ੍ਹ ਰਿਹਾ ਹਾਂ…", scan_note: "ਕੁਝ ਸਕਿੰਟ ਲੱਗਣਗੇ।",
+    scan_1: "ਫੋਟੋ ਠੀਕ ਕਰ ਰਿਹਾ ਹਾਂ", scan_2: "ਟੈਕਸਟ ਪੜ੍ਹ ਰਿਹਾ ਹਾਂ", scan_3: "ਰਕਮ ਲੱਭ ਰਿਹਾ ਹਾਂ", scan_4: "ਆਖਰੀ ਤਾਰੀਖ ਲੱਭ ਰਿਹਾ ਹਾਂ",
+    rb_title: "ਕੀ ਇਹ ਸਹੀ ਹੈ?", amount_label: "ਰਕਮ", date_label: "ਆਖਰੀ ਤਾਰੀਖ",
+    yes_btn: "ਹਾਂ, ਸਹੀ ਹੈ", no_btn: "ਨਹੀਂ, ਗਲਤ ਹੈ",
+    remind_btn: "ਰਿਮਾਈਂਡਰ ਸੈੱਟ ਕਰੋ", days_left: "ਦਿਨ ਬਾਕੀ", days_left_1: "ਦਿਨ ਬਾਕੀ", today: "ਅੱਜ ਆਖਰੀ ਦਿਨ", overdue: "ਦਿਨ ਲੰਘ ਗਏ",
+    history_title: "ਮੇਰੇ ਨੋਟਿਸ", confirmed: "ਪੁਸ਼ਟੀ ਹੋਈ", pending: "ਜਾਂਚਣਾ ਬਾਕੀ ਹੈ", sample: "ਨਮੂਨਾ",
+    save: "ਸੁਰੱਖਿਅਤ ਕਰੋ", cancel: "ਰੱਦ ਕਰੋ", delete_btn: "ਮਿਟਾਓ", completed_badge: "ਮੁਕੰਮਲ",
+    history_empty_title: "ਅਜੇ ਕੋਈ ਨੋਟਿਸ ਨਹੀਂ", history_empty_desc: "ਕੋਈ ਸਰਕਾਰੀ ਨੋਟਿਸ ਫੋਟੋ ਲਓ ਜਾਂ ਨਮੂਨਾ ਅਜ਼ਮਾਓ।",
+    rem_empty_title: "ਕੋਈ ਰਿਮਾਈਂਡਰ ਨਹੀਂ", rem_empty_desc: "ਨੋਟਿਸ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ ਅਤੇ ਰਿਮਾਈਂਡਰ ਸੈੱਟ ਕਰੋ।", rem_empty_action: "ਨੋਟਿਸ ਪੜ੍ਹੋ", rem_empty_action_demo: "ਨਮੂਨਾ ਅਜ਼ਮਾਓ",
+    disclaimer: "ਇਹ ਕਾਨੂੰਨੀ ਸਲਾਹ ਨਹੀਂ ਹੈ। ਫੈਸਲਾ ਤੁਹਾਡਾ ਹੈ।",
+  },
+  od: {
+    nav_home: "ହୋମ", nav_history: "ମୋ ନୋଟିସ", nav_reminders: "ରିମାଇଣ୍ଡର", nav_help: "ମଣିଷ ସାହାଯ୍ୟ",
+    nav_settings: "ପ୍ରୋଫାଇଲ ଏବଂ ସେଟିଂ", nav_privacy: "ଗୋପନୀୟତା ନୀତି",
+    reg_title: "କାଭଲ-ରେ ସ୍ୱାଗତ", reg_lead: "ସରକାରୀ ଚିଠି ପାଇଁ ଆପଣଙ୍କ ସରଳ ରକ୍ଷାକର୍ତ୍ତା।",
+    reg_name_opt: "ଆପଣଙ୍କ ନାମ (ଐଚ୍ଛିକ)", reg_city_opt: "ସହର / ଜିଲ୍ଲା (ଐଚ୍ଛିକ)",
+    reg_lang: "ପସନ୍ଦର ଭାଷା", reg_btn: "ଆରମ୍ଭ କରନ୍ତୁ", reg_skip: "ଅତିଥି ଭାବେ ଜାରି ରଖନ୍ତୁ",
+    home_title: "ଭୟାବହ ଚିଠି ଆସିଛି? କାଭଲ-କୁ ଦେଖାନ୍ତୁ।",
+    home_lead: "ଚିଠିର ଫୋଟୋ ନିନ୍ତୁ। କାଭଲ ପଢ଼ିବ, ସରଳ ଭାଷାରେ ବୁଝାଇବ ଏବଂ ଶେଷ ତାରିଖ ପୂର୍ବରୁ ମନେ କରାଇବ।",
+    photo_cta: "ନୋଟିସ ଫୋଟୋ ନିନ୍ତୁ", try_sample: "ନମୁନା ଦେଖନ୍ତୁ",
+    drop_title: "ଏଠାରେ ଫୋଟୋ ରଖନ୍ତୁ ବା ବାଛନ୍ତୁ", drop_sub: "JPG, PNG, HEIC, PDF · 15 MB ପର୍ଯ୍ୟନ୍ତ",
+    photo_hint: "ଭଲ ଆଲୋକରେ, ପୁରା ଚିଠି ଦେଖା ଯାଉ",
+    scan_title: "ନୋଟିସ ପଢ଼ୁଛି…", scan_note: "କିଛି ସେକେଣ୍ଡ ଲାଗିବ।",
+    scan_1: "ଫୋଟୋ ଠିକ କରୁଛି", scan_2: "ଲେଖା ପଢ଼ୁଛି", scan_3: "ପରିମାଣ ଖୋଜୁଛି", scan_4: "ଶେଷ ତାରିଖ ଖୋଜୁଛି",
+    rb_title: "ଏଟା ସଠିକ ଅଛି?", amount_label: "ପରିମାଣ", date_label: "ଶେଷ ତାରିଖ",
+    yes_btn: "ହଁ, ଠିକ ଅଛି", no_btn: "ନାହିଁ, ଭୁଲ",
+    remind_btn: "ରିମାଇଣ୍ଡର ସେଟ କରନ୍ତୁ", days_left: "ଦିନ ବାକି", days_left_1: "ଦିନ ବାକି", today: "ଆଜି ଶେଷ ଦିନ", overdue: "ଦିନ ବିତି ଯାଇଛି",
+    history_title: "ମୋ ନୋଟିସ", confirmed: "ନିଶ୍ଚିତ ହୋଇଛି", pending: "ଯାଞ୍ଚ ଦରକାର", sample: "ନମୁନା",
+    save: "ସଞ୍ଚୟ କରନ୍ତୁ", cancel: "ବାତିଲ କରନ୍ତୁ", delete_btn: "ଡିଲ୍ଟ କରନ୍ତୁ", completed_badge: "ସମ୍ପୂର୍ଣ",
+    history_empty_title: "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ନୋଟିସ ନାହିଁ", history_empty_desc: "ଗୋଟିଏ ସରକାରୀ ନୋଟିସ ଫୋଟୋ ନିନ୍ତୁ ବା ନମୁନା ଚେଷ୍ଟା କରନ୍ତୁ।",
+    rem_empty_title: "କୌଣସି ରିମାଇଣ୍ଡର ନାହିଁ", rem_empty_desc: "ନୋଟିସ ନିଶ୍ଚିତ କରନ୍ତୁ ଏବଂ ରିମାଇଣ୍ଡର ସେଟ କରନ୍ତୁ।", rem_empty_action: "ନୋଟିସ ପଢ଼ନ୍ତୁ", rem_empty_action_demo: "ନମୁନା ଚେଷ୍ଟା କରନ୍ତୁ",
+    disclaimer: "ଏହା ଆଇନ ପରାମର୍ଶ ନୁହେଁ। ନିଷ୍ପତ୍ତି ଆପଣଙ୍କ।",
+  },
+};
+// Merge each language's extras on top of English (English is the complete base)
+Object.keys(_LANG_EXTRAS).forEach(l => {
+  I18N[l] = Object.assign({}, I18N.en, _LANG_EXTRAS[l]);
+});
+
+
 function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || (I18N.en && I18N.en[k]) || k; }
 function L(ta, en) { return state.lang === "ta" ? ta : en; }
 
 // ---------------------------------------------------------------- state
+const SUPPORTED_LANGS = new Set(Object.keys(LANG_META));
 const state = {
-  lang: (() => { try { return localStorage.getItem("kaaval_lang") === "en" ? "en" : "ta"; } catch { return "ta"; } })(),
+  lang: (() => { try { const l = localStorage.getItem("kaaval_lang"); return SUPPORTED_LANGS.has(l) ? l : "ta"; } catch { return "ta"; } })(),
   elder: (() => { try { return localStorage.getItem("kaaval_elder") === "true"; } catch { return false; } })(),
   status: null, samples: [], notice: null, photoUrl: null, explainOut: null, pendingAudio: null,
   notices: [], reminders: [], lastSpeech: null, screen: "home", profile: null,
@@ -311,7 +568,7 @@ function parseDate(iso) {
 function fmtDate(iso, short = false) {
   const d = parseDate(iso);
   if (!d) return "—";
-  const months = state.lang === "ta" ? TA_MONTHS : EN_MONTHS;
+  const months = LANG_MONTHS[state.lang] || EN_MONTHS;
   return short ? `${d.getDate()} ${months[d.getMonth()].slice(0, 3)}` : `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 }
 function daysLeft(iso) {
@@ -475,7 +732,7 @@ function speakBrowser(text, lang, pace = 0.9) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang === "ta" ? "ta-IN" : "en-IN";
+  u.lang = (LANG_META[lang] || LANG_META.en).bcp47;
   u.rate = pace <= 0.8 ? 0.8 : 0.95;
   u.onstart = () => setPlayBtnState(true);
   u.onend = () => setPlayBtnState(false);
@@ -819,7 +1076,7 @@ async function refreshHome() {
   const sched = remindersList.filter((r) => r.status === "scheduled");
   const rc = $("countReminders"); rc.textContent = sched.length; rc.hidden = !sched.length;
   const next = sched.sort((a, b) => a.fire_at.localeCompare(b.fire_at))[0];
-  $("nextReminderVal").textContent = next ? new Date(next.fire_at).toLocaleString(state.lang === "en" ? "en-IN" : "ta-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : t("none");
+  $("nextReminderVal").textContent = next ? new Date(next.fire_at).toLocaleString((LANG_META[state.lang] || LANG_META.en).bcp47, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : t("none");
   const recent = noticesList.slice(0, 3);
   $("recentWrap").hidden = !recent.length;
   renderNoticeCards($("recent"), recent);
@@ -876,7 +1133,7 @@ function renderNoticeCards(box, list) {
     card.type = "button";
     const top = el("div", "nc-top");
     top.append(
-      el("span", null, n.source === "sample" ? t("sample") : n.created_at ? new Date(n.created_at).toLocaleDateString(state.lang === "en" ? "en-IN" : "ta-IN", { day: "numeric", month: "short" }) : ""),
+      el("span", null, n.source === "sample" ? t("sample") : n.created_at ? new Date(n.created_at).toLocaleDateString((LANG_META[state.lang] || LANG_META.en).bcp47, { day: "numeric", month: "short" }) : ""),
       el("span", `badge ${n.completed ? "green" : n.final ? "green" : "amber"}`, n.completed ? t("completed_badge") : n.final ? t("confirmed") : t("pending"))
     );
     const types = TYPE_LABELS[state.lang] || TYPE_LABELS.en;
@@ -1028,7 +1285,7 @@ async function handlePhoto(file) {
     if (err.name === "AbortError") {
       toast(state.lang === "ta"
         ? "படிக்க அதிக நேரம் ஆகிறது. மீண்டும் முயற்சிக்கவும்."
-        : "Reading timed out — Gemini is slow. Please try again.", "error");
+        : t("busy"), "error");
     } else {
       errorToast(err);
     }
@@ -1127,10 +1384,17 @@ function readback(n, speakIt = true) {
   highlightField("amount", t("amount_label"));
 
   if (speakIt && state.profile?.auto_speak !== false) {
-    const amtSpeak = ext.amount.value != null ? (state.lang === "ta" ? `${fmtAmount(ext.amount.value)} ரூபாய்` : `${fmtAmount(ext.amount.value)}`) : (state.lang === "ta" ? "தொகை தெரியவில்லை" : "amount not found");
-    const dateSpeak = ext.due_date.value ? fmtDate(ext.due_date.value) : (state.lang === "ta" ? "கடைசி தேதி தெரியவில்லை" : "due date not found");
-    const sentence = L(`நான் படித்த தொகை ${amtSpeak}. கடைசி தேதி ${dateSpeak}. இது சரியா?`,
-                       `I read the amount as ${amtSpeak}, due on ${dateSpeak}. Is this correct?`);
+    const amtSpeak = ext.amount.value != null ? fmtAmount(ext.amount.value) : t("not_found");
+    const dateSpeak = ext.due_date.value ? fmtDate(ext.due_date.value) : t("not_found");
+    // Build a simple read-back sentence using English as the base for all non-ta/non-hi languages
+    let sentence;
+    if (state.lang === "ta") {
+      sentence = `நான் படித்த தொகை ${amtSpeak}. கடைசி தேதி ${dateSpeak}. இது சரியா?`;
+    } else if (state.lang === "hi") {
+      sentence = `मैंने पढ़ी राशि ${amtSpeak}. अंतिम तिथि ${dateSpeak}. क्या यह सही है?`;
+    } else {
+      sentence = `I read the amount as ${amtSpeak}, due on ${dateSpeak}. Is this correct?`;
+    }
     speakText(sentence);
   }
 }
@@ -1471,7 +1735,7 @@ $("askMicBtn").onclick = () => {
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const rec = new SR();
-  rec.lang = state.lang === "ta" ? "ta-IN" : "en-IN";
+  rec.lang = (LANG_META[state.lang] || LANG_META.en).bcp47;
   $("askMicBtn").classList.add("doing");
   rec.onresult = (e) => {
     $("askMicBtn").classList.remove("doing");
@@ -1886,10 +2150,12 @@ function renderPrivacy() {
 
 // ---------------------------------------------------------------- language
 function applyLang(lang) {
-  state.lang = lang === "en" ? "en" : "ta";
+  state.lang = SUPPORTED_LANGS.has(lang) ? lang : "ta";
   try { localStorage.setItem("kaaval_lang", state.lang); } catch {}
-  document.documentElement.lang = state.lang;
-  document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
+  document.documentElement.lang = (LANG_META[state.lang] || LANG_META.en).bcp47;
+  // Update the compact dropdown
+  const sel = $("langSelect");
+  if (sel && sel.value !== state.lang) sel.value = state.lang;
   document.querySelectorAll("[data-i18n]").forEach((x) => (x.textContent = t(x.dataset.i18n)));
   renderStatus();
   renderSamples();
@@ -1905,7 +2171,19 @@ function applyLang(lang) {
   if (state.screen === "privacy") renderPrivacy();
   refreshHome();
 }
-document.querySelectorAll(".lang-btn").forEach((b) => (b.onclick = () => applyLang(b.dataset.lang)));
+// Set up the language selector (a <select> in the sidebar)
+(function initLangSelect() {
+  const sel = $("langSelect");
+  if (!sel) return;
+  sel.innerHTML = "";
+  Object.entries(LANG_META).forEach(([code, meta]) => {
+    const opt = document.createElement("option");
+    opt.value = code; opt.textContent = meta.name;
+    sel.appendChild(opt);
+  });
+  sel.value = state.lang;
+  sel.onchange = () => applyLang(sel.value);
+})();
 
 function reopen(n) {
   state.notice = n;

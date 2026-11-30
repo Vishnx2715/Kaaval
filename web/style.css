@@ -739,3 +739,20 @@ html, body { overflow-x: hidden; width: 100%; }
 /* reg-card row-2: align cells to their tops so a tall label doesn't shift the input down */
 .reg-card .row-2 { align-items: start; }
 .row-2 label { display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- language selector dropdown ---------- */
+.lang-select {
+  width: 100%; padding: 9px 12px; border-radius: 12px;
+  border: 1.5px solid rgba(255,255,255,.18); background: var(--teal-3);
+  color: #fff; font: 500 15px 'Noto Sans Tamil', 'Inter', sans-serif;
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23B9D3D0' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+  padding-right: 32px;
+}
+.lang-select:focus { outline: 2px solid var(--saffron); outline-offset: 1px; }
+.lang-select option { background: #0F3D3E; color: #fff; }
+@media (max-width: 760px) {
+  .lang-switch { flex: 1 1 160px; }
+  .lang-select { font-size: 14px; padding: 7px 10px; }
+}
