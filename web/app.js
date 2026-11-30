@@ -486,6 +486,33 @@ async function speakText(text, lang = state.lang) {
   }
 }
 
+// ---------------------------------------------------------------- scroll reveal & animations
+let scrollObserver = null;
+function initScrollReveal() {
+  if (scrollObserver) {
+    try { scrollObserver.disconnect(); } catch {}
+  }
+  if (typeof IntersectionObserver === "undefined") {
+    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("visible"));
+    return;
+  }
+  scrollObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        e.target.classList.add("visible");
+      }
+    });
+  }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" });
+
+  document.querySelectorAll(".card:not(.paper), .stat, .hero, .notice-card-wrap, .help-card, .timeline li").forEach((el) => {
+    el.classList.add("reveal");
+    scrollObserver.observe(el);
+  });
+}
+function triggerScrollReveal() {
+  setTimeout(initScrollReveal, 30);
+}
+
 // ---------------------------------------------------------------- navigation
 const FLOW = { readback: 2, explain: 3, reminders: 4, scan: 1 };
 function show(name) {
@@ -502,6 +529,7 @@ function show(name) {
   });
   if (name !== "readback" && name !== "explain") stopSpeech();
   window.scrollTo({ top: 0, behavior: "smooth" });
+  triggerScrollReveal();
 }
 document.querySelectorAll("[data-go]").forEach((n) => (n.onclick = () => go(n.dataset.go)));
 document.querySelectorAll("#flow li").forEach((li) => {
@@ -735,19 +763,24 @@ function renderNoticeCards(box, list) {
 
   if (!arr.length) {
     if (isHistory) {
+      if ($("clearSamplesBtn")) $("clearSamplesBtn").hidden = true;
       box.appendChild(renderEmptyState({
         iconName: "doc",
         title: t("history_empty_title"),
         desc: t("history_empty_desc"),
         actions: [
           { text: t("photo_cta"), variant: "saffron", onClick: () => $("photo").click() },
-          { text: t("try_sample"), variant: "outline", onClick: () => openSample("tax_sample_misread") }
+          { text: t("add_manual"), variant: "outline", onClick: () => openManualAdd() }
         ]
       }));
     } else {
       box.appendChild(el("div", "empty", t("history_empty_title")));
     }
     return;
+  }
+
+  if (isHistory && $("clearSamplesBtn")) {
+    $("clearSamplesBtn").hidden = !arr.some(n => n.source === "sample");
   }
 
   arr.forEach((n) => {
@@ -771,17 +804,43 @@ function renderNoticeCards(box, list) {
 
     const wrap = el("div", "notice-card-wrap");
     const acts = el("div", "notice-actions");
-    const doneBtn = el("button", "btn outline small-btn", n.completed ? t("mark_undone") : t("mark_done"));
+    const doneBtn = el("button", `btn ${n.completed ? "primary" : "outline"} small-btn`, n.completed ? t("mark_undone") : t("mark_done"));
     doneBtn.type = "button";
-    doneBtn.onclick = async () => {
+    doneBtn.onclick = async (e) => {
+      e.stopPropagation();
       try {
         await postJSON(`/api/notices/${n.id}/complete`, { completed: !n.completed });
         await loadHistory(); await refreshHome();
-      } catch (e) { errorToast(e); }
+      } catch (err) { errorToast(err); }
     };
-    const delBtn = el("button", "btn outline small-btn", t("delete_btn"));
+
+    const iconsGroup = el("div", "notice-icon-acts");
+
+    const shareBtn = el("button", "icon-action-btn", "");
+    shareBtn.type = "button";
+    shareBtn.setAttribute("aria-label", t("share_family"));
+    shareBtn.setAttribute("title", t("share_family"));
+    shareBtn.appendChild(icon("whatsapp"));
+    shareBtn.onclick = (e) => { e.stopPropagation(); shareNoticeOnWhatsApp(n); };
+    iconsGroup.appendChild(shareBtn);
+
+    if (n.image_url) {
+      const view = el("a", "icon-action-btn", "");
+      view.href = n.image_url; view.target = "_blank"; view.rel = "noopener";
+      view.setAttribute("aria-label", "View original document");
+      view.setAttribute("title", "View document");
+      view.appendChild(icon("doc"));
+      view.onclick = (e) => e.stopPropagation();
+      iconsGroup.appendChild(view);
+    }
+
+    const delBtn = el("button", "icon-action-btn danger-hover", "");
     delBtn.type = "button";
+    delBtn.setAttribute("aria-label", t("delete_btn"));
+    delBtn.setAttribute("title", t("delete_btn"));
+    delBtn.appendChild(icon("trash"));
     delBtn.onclick = async (e) => {
+      e.stopPropagation();
       const ok = await showConfirmDialog({
         title: t("confirm_title"),
         desc: t("confirm_delete_notice"),
@@ -795,21 +854,13 @@ function renderNoticeCards(box, list) {
         await loadHistory(); await refreshHome();
       } catch (err) { errorToast(err); }
     };
+    iconsGroup.appendChild(delBtn);
 
-    const shareBtn = el("button", "btn outline small-btn", "");
-    shareBtn.type = "button";
-    shareBtn.append(icon("whatsapp"), el("span", null, t("share_family")));
-    shareBtn.onclick = () => shareNoticeOnWhatsApp(n);
-
-    acts.append(doneBtn, shareBtn, delBtn);
-    if (n.image_url) {
-      const view = el("a", "btn outline small-btn", "File");
-      view.href = n.image_url; view.target = "_blank"; view.rel = "noopener";
-      acts.appendChild(view);
-    }
+    acts.append(doneBtn, iconsGroup);
     wrap.append(card, acts);
     box.appendChild(wrap);
   });
+  triggerScrollReveal();
 }
 
 async function loadHistory() {
@@ -1438,7 +1489,7 @@ document.querySelectorAll("[data-answer]").forEach((b) => {
 async function loadHelp() {
   try {
     const contacts = await api("/api/handoff");
-    const box = $("helpList");
+    const box = $("helpContacts") || $("helpList");
     if (!box) return;
     box.innerHTML = "";
     box.className = "help-grid";

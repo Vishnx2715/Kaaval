@@ -9,7 +9,7 @@
 <title>காவல் · Kaaval</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/static/style.css?v=5">
+<link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -88,8 +88,7 @@
           <p class="lead" data-i18n="home_lead"></p>
           <div class="hero-actions">
             <label class="btn saffron big-btn" for="photo"><svg class="ic"><use href="#i-cam"/></svg><span data-i18n="photo_cta"></span></label>
-            <button class="btn ghost" id="heroSample" type="button"><svg class="ic"><use href="#i-play"/></svg><span data-i18n="try_sample"></span></button>
-            <button class="btn ghost" id="manualHomeBtn" type="button"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="add_manual"></span></button>
+            <button class="btn ghost big-btn" id="manualHomeBtn" type="button"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="add_manual"></span></button>
           </div>
         </div>
         <button class="orb" id="orb" type="button" aria-label="Kaaval">
@@ -104,19 +103,13 @@
         <div class="stat"><span class="stat-num" id="statReminders">0</span><span data-i18n="stat_reminders"></span></div>
       </div>
 
-      <div class="cols">
-        <label class="drop card" id="dropZone" for="photo">
-          <input type="file" id="photo" accept="image/*,.heic,.heif,.pdf" hidden>
-          <div class="drop-icon"><svg class="ic"><use href="#i-upload"/></svg></div>
-          <strong data-i18n="drop_title"></strong>
-          <span class="muted" data-i18n="drop_sub"></span>
-          <span class="drop-tip" id="photoHint"></span>
-        </label>
-        <div class="card">
-          <div class="card-head"><h2 data-i18n="samples_title"></h2><span class="tag-pill" data-i18n="samples_tag"></span></div>
-          <div id="samples" class="sample-list"></div>
-        </div>
-      </div>
+      <label class="drop card hero-drop" id="dropZone" for="photo">
+        <input type="file" id="photo" accept="image/*,.heic,.heif,.pdf" hidden>
+        <div class="drop-icon"><svg class="ic"><use href="#i-upload"/></svg></div>
+        <strong data-i18n="drop_title"></strong>
+        <span class="muted" data-i18n="drop_sub"></span>
+        <span class="drop-tip" id="photoHint"></span>
+      </label>
 
       <div class="card guide-card">
         <div class="card-head">
@@ -325,7 +318,7 @@
         </div>
         <div class="btn-row wrap">
           <button class="btn primary" id="manualHistBtn" type="button"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="add_manual"></span></button>
-          <button class="btn outline" id="clearSamplesBtn" type="button"><svg class="ic"><use href="#i-trash"/></svg><span data-i18n="remove_samples"></span></button>
+          <button class="btn outline" id="clearSamplesBtn" type="button" hidden><svg class="ic"><use href="#i-trash"/></svg><span data-i18n="remove_samples"></span></button>
           <button class="btn outline" id="clearDoneBtn" type="button"><svg class="ic"><use href="#i-check"/></svg><span data-i18n="delete_completed"></span></button>
         </div>
       </div>
@@ -473,6 +466,6 @@
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="/static/app.js?v=5"></script>
+<script src="/static/app.js?v=7"></script>
 </body>
 </html>
